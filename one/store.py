@@ -115,3 +115,16 @@ def read_audit(jid=None, limit=500):
     out = [json.loads(l) for l in open(LOG_PATH) if l.strip()]
     if jid: out = [r for r in out if r.get("job") == jid]
     return out[-limit:]
+
+
+def add_usage(job, delta):
+    """Accumulate live model usage (calls, tokens, seconds) per job. Offline replay makes no live calls, so it adds zeros."""
+    k = "usage:" + job
+    cur = q("SELECT v FROM world WHERE k=?", (k,))
+    tot = json.loads(cur[0]["v"]) if cur else {"calls": 0, "prompt_tokens": 0, "output_tokens": 0, "seconds": 0.0}
+    for key in tot: tot[key] = round(tot[key] + delta.get(key, 0), 2)
+    x("INSERT OR REPLACE INTO world VALUES(?,?)", (k, json.dumps(tot)))
+
+def get_usage(job):
+    cur = q("SELECT v FROM world WHERE k=?", ("usage:" + job,))
+    return json.loads(cur[0]["v"]) if cur else {"calls": 0, "prompt_tokens": 0, "output_tokens": 0, "seconds": 0.0}

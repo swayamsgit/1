@@ -70,7 +70,9 @@ def run(job, max_steps=None):
     contents = [{"role": h["role"], **h["content"]} if "parts" in h["content"] else h["content"] for h in hist]
     for step in range(max_steps):
         try:
+            u0 = dict(llm.USAGE)
             model_content = llm.step(SYSTEM + _notes(job), contents, tools.declarations())
+            store.add_usage(job, {k: llm.USAGE[k] - u0[k] for k in llm.USAGE})
         except llm.LLMError as e:
             store.audit(job, "llm_error", {"error": str(e)}); store.set_status(job, "paused_error", {"error": str(e)}); return
         mc = {"role": "model", "parts": model_content["parts"]}

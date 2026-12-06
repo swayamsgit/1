@@ -38,6 +38,10 @@ def build_report(jid):
         L += ["## Outcome", ""]
         for k, v in res.items():
             L.append(f"**{k}:** " + (json.dumps(v, indent=1) if not isinstance(v, str) else v)); L.append("")
+    u = store.get_usage(jid)
+    L += ["## Model usage (live calls only)", "",
+          (f"{u['calls']} model calls, {u['prompt_tokens']:,} prompt tokens, {u['output_tokens']:,} output tokens, {u['seconds']:.0f} s waiting on the model. Cost: $0 on free tiers." if u["calls"]
+           else "No live model calls were made for this job (offline replay, or none recorded). Cost: $0."), ""]
     L += ["## Emails and approvals", ""]
     for a in store.q("SELECT * FROM approvals WHERE job_id=? ORDER BY created", (jid,)):
         L.append(f"- [{a['status']}] {a['summary']}" + (f" (note: {a['note']})" if a.get("note") else ""))
