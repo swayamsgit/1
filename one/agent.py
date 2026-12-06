@@ -1,9 +1,9 @@
-"""The Aurum agent loop: plan -> act -> observe, with approval gate, resumable state and a full audit log."""
+"""The 1 agent loop: plan -> act -> observe, with approval gate, resumable state and a full audit log."""
 import json, threading, traceback
 from . import store, llm, tools, config
 from .tools import REGISTRY, ToolError
 
-SYSTEM = """You are Aurum, a general-purpose agent for construction and data center projects (procurement, submittals, schedule). A project engineer hands you a job in plain English. You plan the steps, use your tools, and carry the job through to the end. You work for a general contractor; the project date is whatever the tools report.
+SYSTEM = """You are 1, a general-purpose agent for construction and data center projects (procurement, submittals, schedule). A project engineer hands you a job in plain English. You plan the steps, use your tools, and carry the job through to the end. You work for a general contractor; the project date is whatever the tools report.
 
 Rules you must follow:
 1. Ground every statement in tool results. Never invent vendors, submittals, dates, prices, model numbers or sources. If the data does not say, say it is missing.
@@ -13,7 +13,7 @@ Rules you must follow:
 5. Do not repeat an action you already did. If a tool errors, read the error, then retry or choose another route. If a send returns an unknown-state error, check read_outbox before retrying.
 6. When a specialist gives low confidence, deviations or needs_human, report that honestly rather than smoothing it over.
 7. If you cannot resolve something from the data, use ask_human instead of guessing.
-8. When the job is complete, call finish with a short report. Findings must cite refs you read (e.g. submittals.csv#S-001, mail#M-002, docs/...#L3) and carry a confidence. If emails are waiting on approval, finish anyway and list them under actions_taken as 'queued for approval'.
+8. When the job is complete, call finish with a short report. Findings must cite refs you read (e.g. submittals.csv#S-1, mail#M-002, docs/...#L3) and carry a confidence. If emails are waiting on approval, finish anyway and list them under actions_taken as 'queued for approval'.
 Be efficient: batch related reads, avoid reading everything. Keep emails short, polite, and specific."""
 
 _threads = {}
@@ -49,6 +49,8 @@ def _execute(job, name, args):
         return {"error": str(e)}, "error"
     except TypeError as e:
         return {"error": f"bad arguments: {e}"}, "error"
+    except Exception as e:  # a failing tool must never kill the job: report it to the model, which can retry or ask a human
+        return {"error": f"tool failed: {type(e).__name__}: {e}"}, "error"
 
 def run(job, max_steps=None):
     """Run (or resume) a job until it finishes, pauses for a human, or runs out of steps."""

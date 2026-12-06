@@ -1,4 +1,4 @@
-"""Tool registry for the Aurum agent. Every tool returns JSON with `sources` (file#row / doc#line / mail#id).
+"""Tool registry for the 1 agent. Every tool returns JSON with `sources` (file#row / doc#line / mail#id).
 Tools marked irreversible never execute directly: they are queued for human approval."""
 import json, uuid
 from datetime import date, timedelta
@@ -36,7 +36,7 @@ def list_submittals(job, status=None, vendor_id=None, package=None, min_days_lat
         out.append({**r, "days_late": dl})
     return _ok(project_date=t.isoformat(), count=len(out), rows=out, sources=[f"submittals.csv#{r['id']}" for r in out])
 
-@tool("get_submittal", "Get one submittal by id (e.g. S-001) with its days_late.", {"id": S("submittal id")}, ["id"])
+@tool("get_submittal", "Get one submittal by id (e.g. S-1) with its days_late.", {"id": S("submittal id")}, ["id"])
 def get_submittal(job, id):
     r = world.submittal(id)
     if not r: raise ToolError(f"unknown submittal {id}")
@@ -59,7 +59,7 @@ def get_schedule(job, activity_id=None):
     return _ok(rows=rows, sources=[f"schedule.csv#{r['activity_id']}" for r in rows])
 
 @tool("schedule_risk", "Compute schedule float for a submittal (deterministic date math: approval + fabrication lead vs need-by). Use this, never estimate dates yourself.",
-      {"submittal_id": S("e.g. S-001")}, ["submittal_id"])
+      {"submittal_id": S("e.g. S-1")}, ["submittal_id"])
 def schedule_risk(job, submittal_id):
     r = world.schedule_risk(submittal_id, store.today())
     if not r: raise ToolError(f"cannot compute risk for {submittal_id}")

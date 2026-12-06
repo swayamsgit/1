@@ -1,5 +1,5 @@
 id,package,spec_section,title,vendor_id,due_date,submitted_date,status,expected_resubmit,notes
-S-001,480V Switchgear,26 13 13,480 V low-voltage switchgear lineup: Product data,V01,2026-12-04,,Not submitted,,Critical path: switchgear install 2027-08-30
+S-1,480V Switchgear,26 13 13,480 V low-voltage switchgear lineup: Product data,V01,2026-12-04,,Not submitted,,Critical path: switchgear install 2027-08-30
 S-002,480V Switchgear,26 13 13,480 V low-voltage switchgear lineup: Shop drawings,V01,2027-01-23,2027-01-26,Under review,,Datasheet attached
 S-003,480V Switchgear,26 13 13,480 V low-voltage switchgear lineup: Test reports,V01,2027-02-07,2027-02-06,Submitted,,
 S-004,480V Switchgear,26 13 13,480 V low-voltage switchgear lineup: O&M manual,V01,2027-01-24,2027-01-30,Approved as noted,,

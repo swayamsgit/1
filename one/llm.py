@@ -55,9 +55,15 @@ def json_out(system, prompt, temperature=0.0):
     body = {"systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"}}
-    j = call(body)
-    try:
-        txt = "".join(p.get("text", "") for p in j["candidates"][0]["content"]["parts"])
-        return json.loads(txt)
-    except Exception as e:
-        raise LLMError(f"specialist returned invalid JSON: {e}")
+    last = None
+    for _ in range(3):
+        j = call(body)
+        try:
+            txt = "".join(p.get("text", "") for p in j["candidates"][0]["content"]["parts"])
+            out = json.loads(txt)
+            if isinstance(out, list): out = {"items": out, "bidders": out}
+            if isinstance(out, dict): return out
+            last = "not an object"
+        except Exception as e:
+            last = str(e)
+    raise LLMError(f"specialist returned invalid JSON after 3 tries: {last}")

@@ -1,11 +1,11 @@
-"""Web console for Aurum. Run: uvicorn aurum.web:app --port 8000"""
+"""Web console for 1. Run: uvicorn one.web:app --port 8000"""
 import json
 from pathlib import Path
 from fastapi import FastAPI, Body
 from fastapi.responses import HTMLResponse
 from . import agent, store, config, llm
 
-app = FastAPI(title="Aurum")
+app = FastAPI(title="1")
 STATIC = Path(__file__).parent / "static"
 
 @app.get("/", response_class=HTMLResponse)

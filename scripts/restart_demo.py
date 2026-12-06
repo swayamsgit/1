@@ -1,7 +1,7 @@
 """Shows crash recovery: stop a job mid-way, 'restart the process', resume, and verify nothing was done twice."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from aurum import agent, store
+from one import agent, store
 
 store.reset(True)
 job = store.new_job("Chase every submittal more than a week late and tell me which ones put the schedule at risk.")

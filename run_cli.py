@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CLI: python run_cli.py "goal text" [--auto-approve]"""
 import sys, time, json
-from aurum import agent, store
+from one import agent, store
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]

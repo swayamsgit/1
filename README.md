@@ -1,22 +1,24 @@
-# Aurum
+# 1
 
-**A general-purpose construction job agent.** Hand it a job in plain English ("chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk"). Aurum plans the steps, uses its tools, asks a human before anything that cannot be undone, logs every action, and picks up where it left off after a restart.
+**A general-purpose construction job agent.** Hand it a job in plain English ("chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk"). 1 plans the steps, uses its tools, asks a human before anything that cannot be undone, logs every action, and picks up where it left off after a restart.
 
 Kaya AI Grand Challenge, Track 01 (Amber General Intelligence), challenge 1.1 "Amber Computer: any job, end to end".
 
+1 is a contextually aware agent: it pulls what matters from the project's mailbox, files and schedule before it acts. Inside this 1.1 entry it also demonstrates the other two Track 01 challenges: **1.2 The conductor** (it breaks a goal down and conducts specialist agents, which are also exposed over MCP so Amber can call them) and **1.3 Work that takes days** (jobs run over simulated days, survive a killed process, and never repeat an action).
+
 ## What it does
 
-| Requirement | How Aurum does it |
+| Requirement | How 1 does it |
 |---|---|
 | Any job, plain English | LLM plan-act-observe loop over 19 tools (submittal log, POs, schedule, inbox/outbox, documents, specialists). No job is hardcoded. |
 | Asks before anything irreversible | `send_email` never runs directly. It is queued as an approval request; only a human `approve_action` executes it. |
-| Logs every action | Append-only `aurum_audit.jsonl`: plan notes, every tool call with arguments and outcome, approvals, executions. |
+| Logs every action | Append-only `one_audit.jsonl`: plan notes, every tool call with arguments and outcome, approvals, executions. |
 | Resumes after a restart | Conversation, jobs, approvals and the simulated world live in SQLite. `resume` reloads history and continues. |
 | Never does the same thing twice | Idempotency keys on every irreversible action. A retry after a crash or timeout returns "already sent". |
-| Sources for every answer | Every tool result carries refs (`submittals.csv#S-001`, `mail#M-002`, `docs/...#L4`). `finish` rejects any finding that cites a ref the job never read. |
+| Sources for every answer | Every tool result carries refs (`submittals.csv#S-1`, `mail#M-002`, `docs/...#L4`). `finish` rejects any finding that cites a ref the job never read. |
 | Confidence + human handoff | Findings below 0.6, unverifiable findings, and specialist warnings go under `needs_human` instead of being asserted. `ask_human` pauses the job. |
 | No made-up facts | Recipients must be known contacts. Log edits must cite evidence read in the job. Specialist quotes are checked verbatim against the source text, prices must appear in the bid, and dates come from code, not the model. |
-| Callable by another agent | MCP server (`python -m aurum.mcp_server`) exposing `run_job`, `get_job_status`, `approve_action`, `get_log`, plus standalone specialists. |
+| Callable by another agent | MCP server (`python -m one.mcp_server`) exposing `run_job`, `get_job_status`, `approve_action`, `get_log`, plus standalone specialists. |
 
 ## Quick start
 
@@ -25,15 +27,15 @@ pip install -r requirements.txt
 export GEMINI_API_KEY=...            # free key from https://aistudio.google.com/apikey
 python data/gen.py                   # regenerate the synthetic Project Alpha data (already committed)
 python run_cli.py "Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk." --auto-approve
-uvicorn aurum.web:app --port 8000    # web console with approval buttons and live audit log
-python -m aurum.mcp_server           # MCP server over stdio (add --http for streamable HTTP on :8765)
+uvicorn one.web:app --port 8000    # web console with approval buttons and live audit log
+python -m one.mcp_server           # MCP server over stdio (add --http for streamable HTTP on :8765)
 python tests/test_core.py            # offline tests, no key needed
 ```
 
 Claude Desktop / any MCP client config:
 
 ```json
-{"mcpServers": {"aurum": {"command": "python", "args": ["-m", "aurum.mcp_server"], "env": {"GEMINI_API_KEY": "..."}}}}
+{"mcpServers": {"one": {"command": "python", "args": ["-m", "one.mcp_server"], "env": {"GEMINI_API_KEY": "..."}}}}
 ```
 
 ## Architecture
@@ -54,7 +56,7 @@ Specialists: **spec compliance** (supplier datasheet vs spec, complies/deviates/
 
 ## Models, cost and speed
 
-- Model: `gemini-3.5-flash-lite` (override with `AURUM_MODEL`), fallback `gemini-3.5-flash`. Gemini API free tier.
+- Model: `gemini-3.5-flash-lite` (override with `ONE_MODEL`), fallback `gemini-3.5-flash`. Gemini API free tier.
 - Cost per run: **$0** on the free tier (a typical job is 6 to 15 model calls, roughly 30k to 80k input tokens).
 - Speed: the chase-late-submittals job reaches its approval step in about 7 to 10 s and the full cycle (approve, wait 7 simulated days, update the log, final report) in about 25 s. A single specialist call takes 4 to 5 s.
 - Rate limits: retries with backoff on 429/5xx.
@@ -63,7 +65,7 @@ Specialists: **spec compliance** (supplier datasheet vs spec, complies/deviates/
 
 All data is synthetic, generated by `data/gen.py` (seed 2027): a fictional data center "Project Alpha", 36 submittals, 8 purchase orders, a 13-activity schedule, 8 fictional vendors (marked synthetic), 3 spec excerpts, 3 supplier datasheets and 3 bids. No real vendors, products, model numbers or client data. See `data/project_alpha/README.md` and `docs/DATA.md`.
 
-Planted traps the agent has to handle: a late submittal on the critical path, a vendor that never replies, a vendor that contradicts itself, a datasheet with deviations (short-circuit rating, seismic edition, battery runtime, fuel run time), bids with different hidden exclusions, a simulated send timeout (`AURUM_CHAOS=1`) that must not cause a double send.
+Planted traps the agent has to handle: a late submittal on the critical path, a vendor that never replies, a vendor that contradicts itself, a datasheet with deviations (short-circuit rating, seismic edition, battery runtime, fuel run time), bids with different hidden exclusions, a simulated send timeout (`ONE_CHAOS=1`) that must not cause a double send.
 
 ## Limits (honest)
 

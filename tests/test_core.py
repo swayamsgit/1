@@ -2,14 +2,14 @@
 import os, sys, tempfile, importlib
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-d = tempfile.mkdtemp(); os.environ["AURUM_DB"] = d + "/t.db"; os.environ["AURUM_LOG"] = d + "/t.jsonl"
+d = tempfile.mkdtemp(); os.environ["ONE_DB"] = d + "/t.db"; os.environ["ONE_LOG"] = d + "/t.jsonl"
 from datetime import date
-from aurum import store, tools, agent, world, specialists
+from one import store, tools, agent, world, specialists
 
 def setup(): store.reset(True)
 
 def test_risk_math_is_deterministic():
-    setup(); r = world.schedule_risk("S-001", date(2027, 1, 18))
+    setup(); r = world.schedule_risk("S-1", date(2027, 1, 18))
     assert r["float_days"] == (date.fromisoformat(r["need_by"]) - date.fromisoformat(r["projected_delivery"])).days
     assert r["sources"]
 
@@ -20,7 +20,7 @@ def test_unknown_recipient_refused():
 
 def test_send_is_idempotent_and_queued():
     setup(); job = store.new_job("t")
-    d = tools.REGISTRY["draft_email"]["fn"](job, to="sales@northgate-electrical.example", subject="s", body="b", related_submittals="S-001")
+    d = tools.REGISTRY["draft_email"]["fn"](job, to="sales@northgate-electrical.example", subject="s", body="b", related_submittals="S-1")
     res, kind = agent._execute(job, "send_email", {"draft_id": d["draft_id"]})
     assert kind == "queued" and not store.q("SELECT 1 FROM mail WHERE box='outbox'")
     res2, kind2 = agent._execute(job, "send_email", {"draft_id": d["draft_id"]})
@@ -33,18 +33,18 @@ def test_send_is_idempotent_and_queued():
 
 def test_update_requires_evidence_read_in_job():
     setup(); job = store.new_job("t")
-    try: tools.REGISTRY["update_submittal"]["fn"](job, id="S-001", field="expected_resubmit", value="2027-02-01", evidence_ref="mail#M-002"); assert False
+    try: tools.REGISTRY["update_submittal"]["fn"](job, id="S-1", field="expected_resubmit", value="2027-02-01", evidence_ref="mail#M-002"); assert False
     except tools.ToolError as e: assert "not read" in str(e)
     store.add_refs(job, ["mail#M-002"])
-    r = tools.REGISTRY["update_submittal"]["fn"](job, id="S-001", field="expected_resubmit", value="2027-02-01", evidence_ref="mail#M-002")
-    assert r["new"] == "2027-02-01" and world.submittal("S-001")["expected_resubmit"] == "2027-02-01"
+    r = tools.REGISTRY["update_submittal"]["fn"](job, id="S-1", field="expected_resubmit", value="2027-02-01", evidence_ref="mail#M-002")
+    assert r["new"] == "2027-02-01" and world.submittal("S-1")["expected_resubmit"] == "2027-02-01"
 
 def test_finish_drops_invented_sources():
-    setup(); job = store.new_job("t"); store.add_refs(job, ["submittals.csv#S-001"])
+    setup(); job = store.new_job("t"); store.add_refs(job, ["submittals.csv#S-1"])
     out = tools.REGISTRY["finish"]["fn"](job, summary="s", findings=[
-        {"statement": "real", "sources": ["submittals.csv#S-001"], "confidence": 0.9},
+        {"statement": "real", "sources": ["submittals.csv#S-1"], "confidence": 0.9},
         {"statement": "invented", "sources": ["vendors.csv#V99"], "confidence": 0.99},
-        {"statement": "unsure", "sources": ["submittals.csv#S-001"], "confidence": 0.3}])["__finish"]
+        {"statement": "unsure", "sources": ["submittals.csv#S-1"], "confidence": 0.3}])["__finish"]
     assert [f["statement"] for f in out["findings"]] == ["real"] and len(out["needs_human"]) == 2
 
 def test_wait_blocked_while_approvals_pending():

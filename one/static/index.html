@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><title>Aurum</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html><head><meta charset="utf-8"><title>1</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0e0d0b;--panel:#171512;--line:#2a2620;--gold:#d9a441;--gold2:#f2c76b;--txt:#ece6da;--mut:#9a9183;--ok:#7bc47f;--bad:#e5645a;--warn:#e8b04b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 -apple-system,Segoe UI,Inter,sans-serif}
@@ -20,7 +20,7 @@ pre{white-space:pre-wrap;color:var(--mut);margin:4px 0;font:12px/1.4 ui-monospac
 .row{display:flex;gap:8px;align-items:center;margin-top:8px}.mail{font-size:12px;border-bottom:1px solid var(--line);padding:6px 0}.mail b{color:var(--txt)}
 input[type=number]{width:60px;background:#0f0e0c;border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:5px}
 </style></head><body>
-<header><div class="logo">AURUM</div><div class="tag">construction job agent &middot; Track 01 / Amber Computer</div><div class="spacer"></div><span class="pill" id="date"></span><span class="pill" id="llm"></span></header>
+<header><div class="logo">1</div><div class="tag">construction job agent &middot; Track 01 / Amber Computer</div><div class="spacer"></div><span class="pill" id="date"></span><span class="pill" id="llm"></span></header>
 <main>
 <section><h3>New job</h3><textarea id="goal" placeholder="Give it a job in plain English..."></textarea>
 <div class="row"><button onclick="run()">Run job</button><button class="ghost" onclick="ex(0)">Chase late submittals</button><button class="ghost" onclick="ex(1)">Bids + compliance</button></div>
@@ -57,7 +57,7 @@ async function refresh(){
  let h=`<h3>${esc(j.goal)}</h3><div class="tag">${j.id} · <span class="st ${j.status}" style="float:none">${j.status}</span></div>`;
  const busy=(j.status=='running'||j.status=='queued');const pend=busy?[]:d.approvals.filter(a=>a.status=='pending');
  if(pend.length){h+=`<div class="card"><b>Waiting for your approval (${pend.length})</b><div class="tag">Irreversible actions never run without a yes.</div>`+pend.map(a=>{const m=(d.emails[a.id]||[])[0]||{};return `<div class="card"><b>${esc(a.summary)}</b><pre>${esc(m.body)}</pre><div class="row"><button onclick="dec('${a.id}',true)">Approve</button><button class="bad" onclick="dec('${a.id}',false)">Reject</button></div></div>`}).join('')+`<button class="ghost" onclick="appAll()">Approve all</button></div>`}
- if(j.status=='awaiting_human'&&r)h+=`<div class="card"><b>Aurum asks:</b> ${esc(r.question)}<div class="row"><input id="ansbox" style="flex:1;background:#0f0e0c;border:1px solid #2a2620;color:#ece6da;border-radius:6px;padding:7px"><button onclick="ans()">Answer</button></div></div>`;
+ if(j.status=='awaiting_human'&&r)h+=`<div class="card"><b>1 asks:</b> ${esc(r.question)}<div class="row"><input id="ansbox" style="flex:1;background:#0f0e0c;border:1px solid #2a2620;color:#ece6da;border-radius:6px;padding:7px"><button onclick="ans()">Answer</button></div></div>`;
  if(j.status=='paused_error'||j.status=='paused_steps')h+=`<div class="card">Paused. <button onclick="resumeJ()">Resume</button></div>`;
  if(r&&r.summary){h+=`<div class="card"><b>Report</b><pre style="color:#ece6da">${esc(r.summary)}</pre>`+(r.findings||[]).map(f=>`<div class="f">${esc(f.statement)}<br><span class="conf">confidence ${f.confidence}</span> <span class="src">${esc((f.sources||[]).slice(0,6).join(', '))}</span></div>`).join('')+((r.needs_human||[]).length?`<div class="f" style="color:var(--warn)"><b>Needs a human</b><br>`+r.needs_human.map(esc).join('<br>')+'</div>':'')+`</div>`}
  h+='<h3 style="margin-top:14px">Audit log</h3>'+d.log.map(ev).join('');$('main').innerHTML=h}

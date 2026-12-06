@@ -1,5 +1,5 @@
 po_id,package,vendor_id,description,po_date,lead_time_weeks,promised_delivery,need_by,status,amount_usd_synthetic
-PO-1001,480V Switchgear,V01,480 V low-voltage switchgear lineup,2026-12-23,30,2027-07-17,2027-08-30,Awaiting approved submittal,2344000
+PO-11,480V Switchgear,V01,480 V low-voltage switchgear lineup,2026-12-23,30,2027-07-17,2027-08-30,Awaiting approved submittal,2344000
 PO-1002,Medium-Voltage Transformers,V02,2500 kVA pad-mount transformers,2026-12-27,48,2027-12-04,2027-12-20,Awaiting approved submittal,2314000
 PO-1003,Chillers,V03,"Air-cooled chillers, 600 ton",2026-12-02,36,2027-08-15,2027-10-25,Awaiting approved submittal,988000
 PO-1004,CRAH Units,V04,Computer room air handlers,2026-12-30,20,2027-05-14,2027-07-20,Awaiting approved submittal,1370000

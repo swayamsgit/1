@@ -1,10 +1,10 @@
 [
  {
-  "id": "M-001",
+  "id": "M-1",
   "day": "2027-01-11",
   "from": "pm@harbor-gc.example",
   "subject": "Weekly submittal meeting notes",
-  "body": "Switchgear product data (S-001) still outstanding. Owner wants an update before the next OAC meeting. Please keep the log current."
+  "body": "Switchgear product data (S-1) still outstanding. Owner wants an update before the next OAC meeting. Please keep the log current."
  },
  {
   "id": "M-002",

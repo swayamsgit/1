@@ -1,4 +1,4 @@
-"""Specialist sub-agents Aurum can call (also exposed standalone over MCP).
+"""Specialist sub-agents 1 can call (also exposed standalone over MCP).
 Each returns structured JSON with sources, a confidence score, and a human handoff flag. LLM output is
 verified in code: every quoted piece of evidence must literally appear in the cited document, or it is dropped."""
 import re
