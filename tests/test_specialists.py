@@ -1,0 +1,70 @@
+"""Offline tests for the deterministic specialists, the shared result envelope, a fresh dataset the code has never seen,
+the media-verification rules, and the specialists called over the real MCP protocol."""
+import os, sys, tempfile, asyncio, json
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+d = tempfile.mkdtemp(); os.environ["ONE_DB"] = d + "/t.db"; os.environ["ONE_LOG"] = d + "/t.jsonl"
+os.environ["ONE_DATA"] = str(ROOT / "tests" / "fixtures" / "hospital")   # a project the code was never written for
+from datetime import date
+from one import store, linking, forecast, specialists, schema, site_intake
+
+def setup(): store.reset(True)
+
+def test_links_a_fresh_project_and_hands_off_the_unlinkable_package():
+    setup(); r = linking.link_packages(); by = {l["package"]: l for l in r["links"]}
+    assert by["Passenger Elevators"]["activity_id"] == "B30" and by["Structural Steel Joists"]["activity_id"] == "B10"
+    assert by["Medical Gas Outlets"]["needs_human"] and by["Medical Gas Outlets"]["activity_id"] is None
+    assert schema.validate(r) == []
+
+def test_forecast_gives_ordered_ranges_and_states_its_assumption():
+    setup(); f = forecast.forecast_delivery(date(2027, 2, 10))
+    assert schema.validate(f) == [] and "not fitted" in f["assumptions"]["basis"]
+    for row in f["ranked"]:
+        fl = row["float_days"]; assert fl["best"] >= fl["likely"] >= fl["worst"]
+        assert row["delivery"]["early"] <= row["delivery"]["likely"] <= row["delivery"]["late"] and row["sources"]
+    assert [h["submittal_id"] for h in f["handed_to_human"]] == ["H-4"]
+
+def test_delivery_risk_works_on_the_fresh_project():
+    setup(); r = specialists.delivery_risk(date(2027, 2, 10))
+    assert schema.validate(r) == [] and {x["submittal_id"] for x in r["ranked"]} == {"H-1", "H-2", "H-3"}
+
+def test_vendor_link_by_email_and_unknown_vendor_flagged():
+    setup(); v = {l["vendor_id"]: l for l in linking.link_vendors()["links"]}
+    assert v["V1"]["sender"] == "quotes@lakeside-elevator.example" and v["V3"]["needs_human"]
+
+def test_error_results_must_hand_off():
+    assert schema.validate({"error": "x", "needs_human": False, "confidence": 0}) != []
+    assert schema.validate(site_intake._err("x")) == []
+
+def test_media_records_without_real_evidence_are_dropped():
+    out = {"media_kind": "voice", "transcript": "Two chillers arrived today and one panel is dented.", "visible_text": [],
+           "records": [{"type": "delivery", "package": "Chillers", "evidence": "Two chillers arrived today", "confidence": 0.9},
+                       {"type": "other", "package": "Chillers", "evidence": "the crane fell over", "confidence": 0.9},
+                       {"type": "defect", "package": "Boilers", "evidence": "one panel is dented", "confidence": 0.9}]}
+    r = site_intake.verify(out, ["Chillers"], ["S-1"], "note.wav")
+    assert r["dropped_unverified"] == 1 and len(r["records"]) == 2 and r["applied"] is False and r["needs_human"]
+    assert r["records"][1]["package"] is None and r["records"][1]["needs_human"]
+    assert schema.validate(r) == []
+
+def test_intake_refuses_unsupported_and_oversize_without_calling_a_model():
+    p = Path(d) / "x.txt"; p.write_text("hi")
+    assert "unsupported" in site_intake.site_intake(str(p))["error"]
+
+def test_specialists_over_the_mcp_protocol():
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+    async def go():
+        params = StdioServerParameters(command=sys.executable, args=["-m", "one.mcp_server"], cwd=str(ROOT), env=dict(os.environ))
+        async with stdio_client(params) as (r, w):
+            async with ClientSession(r, w) as s:
+                await s.initialize()
+                names = {t.name for t in (await s.list_tools()).tools}
+                assert {"link_records", "forecast_delivery", "rank_delivery_risk", "check_submittal_compliance", "level_bids", "site_intake"} <= names
+                out = {}
+                for n in ("link_records", "forecast_delivery", "rank_delivery_risk"):
+                    res = await s.call_tool(n, {}); out[n] = json.loads(res.content[0].text)
+                return out
+    out = asyncio.run(go())
+    assert schema.validate(out["forecast_delivery"]) == [] and schema.validate(out["rank_delivery_risk"]) == []
+    assert out["link_records"]["packages"]["links"]

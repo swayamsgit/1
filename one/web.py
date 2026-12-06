@@ -3,7 +3,8 @@ import json
 from pathlib import Path
 from fastapi import FastAPI, Body
 from fastapi.responses import HTMLResponse, JSONResponse
-from . import agent, store, config, llm, whatsapp, telegram, extras
+import base64, tempfile, os
+from . import agent, store, config, llm, whatsapp, telegram, extras, linking, forecast, site_intake
 
 app = FastAPI(title="1")
 app.include_router(whatsapp.router)
@@ -64,3 +65,19 @@ def advance(body: dict = Body(...)): return {"today": store.advance(int(body.get
 
 @app.post("/api/reset")
 def reset(): store.reset(True); return {"ok": True}
+
+@app.get("/api/specialists/link_records")
+def sp_link(): return {"packages": linking.link_packages(), "vendors": linking.link_vendors()}
+
+@app.get("/api/specialists/forecast_delivery")
+def sp_forecast(): return forecast.forecast_delivery(store.today())
+
+@app.post("/api/specialists/site_intake")
+def sp_intake(body: dict = Body(...)):
+    """JSON body: {filename, data_b64, note}. Returns proposed records; nothing is applied."""
+    name = os.path.basename(body.get("filename", "upload.jpg"))
+    try: raw = base64.b64decode(body.get("data_b64", ""), validate=True)
+    except Exception: return JSONResponse({"error": "data_b64 is not valid base64"}, status_code=400)
+    with tempfile.TemporaryDirectory() as d:
+        pth = os.path.join(d, name); open(pth, "wb").write(raw)
+        return site_intake.site_intake(pth, body.get("note", ""))

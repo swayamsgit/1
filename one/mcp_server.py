@@ -4,7 +4,7 @@ Run:  python -m one.mcp_server            (stdio)
 All outputs are structured JSON with sources and confidence."""
 import json, sys, time
 from mcp.server.fastmcp import FastMCP
-from . import agent, store, specialists
+from . import agent, store, specialists, linking, forecast, site_intake as _si
 
 mcp = FastMCP("one", host="0.0.0.0", port=8765)
 
@@ -60,6 +60,21 @@ def level_bids(package_keyword: str) -> dict:
 def rank_delivery_risk() -> dict:
     """Specialist (standalone, deterministic): rank open submittals by schedule float."""
     return specialists.delivery_risk(store.today())
+
+@mcp.tool()
+def link_records() -> dict:
+    """Specialist (standalone, deterministic): link each procurement package to its PO and schedule activity, and vendors to email senders. Weak matches go to a human."""
+    return {"packages": linking.link_packages(), "vendors": linking.link_vendors()}
+
+@mcp.tool()
+def forecast_delivery() -> dict:
+    """Specialist (standalone, deterministic): early/likely/late delivery dates and float ranges per open submittal. The spread is a stated assumption, not fitted data."""
+    return forecast.forecast_delivery(store.today())
+
+@mcp.tool()
+def site_intake(file_path: str, note: str = "") -> dict:
+    """Specialist (standalone): turn a site photo, voice note or short video (a local file path) into proposed structured records with verbatim evidence, confidence and needs_human. Needs GEMINI_API_KEY. Writes nothing."""
+    return _si.site_intake(file_path, note)
 
 if __name__ == "__main__":
     if "--http" in sys.argv: mcp.run(transport="streamable-http")

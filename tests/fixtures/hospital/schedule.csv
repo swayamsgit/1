@@ -1,0 +1,5 @@
+activity_id,name,start,finish,predecessors
+B10,Erect steel joists and deck,2027-05-03,2027-06-30,
+B20,Set rooftop air handling units,2027-08-16,2027-09-10,B10
+B30,Elevator installation,2027-11-02,2028-02-15,B10
+B40,Commissioning,2028-03-01,2028-04-30,"B20,B30"

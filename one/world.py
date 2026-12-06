@@ -41,6 +41,10 @@ def schedule_risk(sid, today):
     if not s: return None
     po = next((p for p in pos() if p["package"] == s["package"]), None)
     act_id = PACKAGE_ACTIVITY.get(s["package"])
+    if not act_id:   # a package this map does not know: link it from the data instead of guessing
+        from . import linking
+        lk = next((l for l in linking.link_packages()["links"] if l["package"] == s["package"]), None)
+        act_id = lk["activity_id"] if lk and not lk["needs_human"] else None
     act = next((a for a in schedule() if a["activity_id"] == act_id), None)
     if not po or not act: return None
     expected = s.get("expected_resubmit") or ""
