@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 from fastapi import FastAPI, Body
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from . import agent, store, config, llm, whatsapp, telegram, extras
 
 app = FastAPI(title="1")
@@ -28,7 +28,7 @@ def create(body: dict = Body(...)):
 @app.get("/api/jobs/{jid}")
 def job(jid: str):
     j = store.get_job(jid)
-    if not j: return {"error": "not found"}
+    if not j: return JSONResponse({"error": "job not found"}, status_code=404)
     return {"job": _view(j), "log": store.read_audit(jid, 400),
             "approvals": store.q("SELECT * FROM approvals WHERE job_id=? ORDER BY created", (jid,)),
             "emails": {a["id"]: store.q("SELECT body, subject, recipient FROM mail WHERE id=?", (json.loads(a["args"]).get("draft_id"),)) for a in store.q("SELECT * FROM approvals WHERE job_id=?", (jid,))}}
