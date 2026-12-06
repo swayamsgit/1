@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1 console</title>
+<style>
+body{background:#0f0e0c;color:#ece6da;font:14px system-ui,sans-serif;margin:0}
+header{display:flex;gap:14px;align-items:center;padding:12px 18px;border-bottom:1px solid #2a2620}
+header a{color:#d9a441;text-decoration:none}.logo{font-size:22px;font-weight:700;color:#d9a441}
+main{max-width:1000px;margin:0 auto;padding:18px}
+section{background:#171512;border:1px solid #2a2620;border-radius:8px;padding:14px;margin-bottom:16px}
+h3{margin:0 0 10px;color:#d9a441;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+input,textarea,select{background:#0f0e0c;border:1px solid #2a2620;color:#ece6da;border-radius:6px;padding:7px;font:inherit}
+textarea{width:100%;box-sizing:border-box;min-height:70px}
+button{background:#d9a441;color:#0f0e0c;border:0;border-radius:6px;padding:7px 12px;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:#d9a441;border:1px solid #d9a441}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px;border-bottom:1px solid #2a2620;vertical-align:top}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.dim{color:#8d8677}.card{border:1px solid #2a2620;border-radius:6px;padding:10px;margin:8px 0}
+pre{white-space:pre-wrap;margin:0;font-size:12px}
+</style></head><body>
+<header><div class="logo">1</div><a href="/">Back to jobs</a><span class="dim">history · approvals · upload · schedules · audit</span></header>
+<main>
+<section><h3>Approval queue</h3><div class="row"><button onclick="approveAll()">Approve all</button><button class="ghost" onclick="loadQ()">Refresh</button></div><div id="queue"></div></section>
+<section><h3>Job history</h3><div id="hist"></div></section>
+<section><h3>Your project data</h3><div class="dim">Upload a submittal log CSV (needs columns id, package, title, vendor_id, due_date, status). The demo copy is kept.</div>
+<div class="row"><input type="file" id="file" accept=".csv"><button onclick="upload()">Upload</button><button class="ghost" onclick="resetUp()">Reset to demo</button><span id="upmsg" class="dim"></span></div></section>
+<section><h3>Scheduled runs and digest</h3>
+<textarea id="sgoal" placeholder="Goal to run on a schedule"></textarea>
+<div class="row"><label>every <input id="smin" type="number" value="1440" style="width:80px"> min</label><button onclick="addS()">Add schedule</button><button class="ghost" onclick="digest()">Send Telegram digest now</button></div>
+<div id="scheds"></div><pre id="dg" class="dim"></pre></section>
+<section><h3>Audit log</h3><div class="row"><input id="aq" placeholder="search"><select id="ak"><option value="">all kinds</option></select><button onclick="loadA()">Search</button></div><div id="audit"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const J=(u,o)=>fetch(u,o).then(r=>r.json());
+const P=(u,b)=>J(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
+async function loadQ(){const q=await J('/api/queue');$('queue').innerHTML=q.length?q.map(a=>`<div class="card"><b>${esc(a.summary)}</b> <span class="dim">${a.job}</span>
+${a.mail?`<div class="row"><input id="s_${a.id}" value="${esc(a.mail.subject)}" style="flex:1"></div><textarea id="b_${a.id}">${esc(a.mail.body)}</textarea>`:''}
+<div class="row">${a.mail?`<button class="ghost" onclick="saveE('${a.id}')">Save edit</button>`:''}<button onclick="dec('${a.id}',true)">Approve</button><button class="ghost" onclick="dec('${a.id}',false)">Reject</button></div></div>`).join(''):'<span class="dim">Nothing waiting.</span>'}
+async function saveE(id){await P(`/api/queue/${id}/edit`,{subject:$('s_'+id).value,body:$('b_'+id).value});}
+async function dec(id,ok){await P(`/api/approvals/${id}`,{approve:ok});setTimeout(()=>{loadQ();loadH()},800)}
+async function approveAll(){await P('/api/queue/approve_all');setTimeout(()=>{loadQ();loadH()},800)}
+async function loadH(){const h=await J('/api/history');$('hist').innerHTML='<table><tr><th>Job</th><th>Goal</th><th>Status</th><th>Steps</th><th>Sent</th><th>Pending</th><th>Report</th></tr>'+h.map(j=>`<tr><td>${j.id}<div class="dim">${j.created}</div></td><td>${esc(j.goal)}</td><td>${j.status}</td><td>${j.steps}</td><td>${j.emails_sent}</td><td>${j.pending}</td><td><a style="color:#d9a441" href="/api/jobs/${j.id}/report.md">.md</a></td></tr>`).join('')+'</table>'}
+function upload(){const f=$('file').files[0];if(!f)return;f.text().then(async t=>{const r=await P('/api/upload/submittals',{csv:t});$('upmsg').textContent=r.error||('Loaded '+r.rows+' rows')})}
+async function resetUp(){await P('/api/upload/reset');$('upmsg').textContent='Demo data restored'}
+async function loadS(){const s=await J('/api/schedules');$('scheds').innerHTML=s.map(x=>`<div class="card">${esc(x.goal)} <span class="dim">every ${x.every_min} min</span> <button class="ghost" onclick="delS('${x.id}')">Delete</button></div>`).join('')}
+async function addS(){if(!$('sgoal').value)return;await P('/api/schedules',{goal:$('sgoal').value,every_min:+$('smin').value});loadS()}
+async function delS(id){await J('/api/schedules/'+id,{method:'DELETE'});loadS()}
+async function digest(){const r=await P('/api/digest');$('dg').textContent=r.text+(r.telegram?'\n(sent to Telegram)':'\n(Telegram not configured)')}
+async function loadA(){const r=await J(`/api/audit?q=${encodeURIComponent($('aq').value)}&kind=${$('ak').value}`);$('audit').innerHTML='<table>'+r.map(x=>`<tr><td class="dim">${x.ts}</td><td>${x.kind}</td><td>${x.job||''}</td><td class="dim">${esc(x.tool||x.status||'')}</td></tr>`).join('')+'</table>'}
+(async()=>{const k=await J('/api/audit/kinds');$('ak').innerHTML+=k.map(x=>`<option>${x}</option>`).join('');loadQ();loadH();loadS();loadA()})();
+</script></body></html>
