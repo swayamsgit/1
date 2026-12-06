@@ -1,4 +1,4 @@
-cd /downloads/aurum
+cd /tmp/one
 export GROQ_API_KEY="$(cat /home/sandbox/.vault/groq-api-key-1-demo-595f31/password)" ONE_PROVIDER=groq ONE_RECORD=1 ONE_REPLAY=/tmp/cs.json ONE_MAX_STEPS=90 ONE_KEEP_MSGS=12 ONE_MAX_CTX_CHARS=9000
 GOAL="Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk."
 for i in $(seq 1 12); do
