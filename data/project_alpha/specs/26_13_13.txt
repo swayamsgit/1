@@ -1,0 +1,7 @@
+SECTION 26 13 13 - LOW-VOLTAGE SWITCHGEAR (synthetic excerpt)
+1.01 Ratings: 480Y/277 V, 3-phase, 4-wire, 4000 A main bus, copper bus.
+1.02 Short-circuit: minimum 65 kA RMS symmetrical interrupting rating at 480 V.
+1.03 Enclosure: NEMA 1, front-accessible, with bolted bus connections.
+1.04 Metering: power-quality meters with Modbus TCP on each main and feeder.
+1.05 Seismic: IBC 2021 seismic certification for Importance Factor 1.5.
+1.06 Documentation: submit product data, time-current curves, arc-flash study inputs, shop drawings.

@@ -1,0 +1,5 @@
+BID: Northgate Electrical Co. (synthetic) - 480V Switchgear Package
+Base price: USD 1,420,000. Delivery: 30 weeks ARO.
+Includes: 4000 A lineup, 65 kA rating, factory testing, 1 day start-up supervision.
+Exclusions: field start-up beyond 1 day, seismic anchorage hardware, freight to site.
+Validity: 30 days. Payment: 30/60/10.

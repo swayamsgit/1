@@ -1,0 +1,23 @@
+[
+ {
+  "id": "M-001",
+  "day": "2027-01-11",
+  "from": "pm@harbor-gc.example",
+  "subject": "Weekly submittal meeting notes",
+  "body": "Switchgear product data (S-001) still outstanding. Owner wants an update before the next OAC meeting. Please keep the log current."
+ },
+ {
+  "id": "M-002",
+  "day": "2027-01-14",
+  "from": "projects@halden-power.example",
+  "subject": "Re: transformer submittal S-006",
+  "body": "We are waiting on factory test data. Expect to submit around 2027-02-05."
+ },
+ {
+  "id": "M-003",
+  "day": "2027-01-16",
+  "from": "owner-rep@alpha-dc.example",
+  "subject": "Schedule reminder",
+  "body": "Integrated systems testing starts 2028-04-17 and is fixed by the commissioning agent."
+ }
+]

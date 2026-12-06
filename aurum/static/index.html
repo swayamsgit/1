@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Aurum</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0e0d0b;--panel:#171512;--line:#2a2620;--gold:#d9a441;--gold2:#f2c76b;--txt:#ece6da;--mut:#9a9183;--ok:#7bc47f;--bad:#e5645a;--warn:#e8b04b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 -apple-system,Segoe UI,Inter,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line)}
+.logo{font-weight:700;letter-spacing:.14em;color:var(--gold2);font-size:18px}.tag{color:var(--mut);font-size:12px}
+.spacer{flex:1}.pill{padding:3px 10px;border:1px solid var(--line);border-radius:99px;color:var(--mut);font-size:12px}
+main{display:grid;grid-template-columns:360px 1fr 340px;gap:16px;padding:16px 22px;height:calc(100vh - 62px)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto}
+h3{margin:0 0 10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+textarea{width:100%;background:#0f0e0c;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:10px;font:inherit;min-height:92px;resize:vertical}
+button{background:var(--gold);color:#1a1405;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}button.ghost{background:transparent;color:var(--gold2);border:1px solid var(--line)}
+button.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}button:disabled{opacity:.5}
+.job{padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}.job.sel{border-color:var(--gold)}.job small{color:var(--mut)}
+.st{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);float:right}.st.done{color:var(--ok)}.st.running,.st.queued{color:var(--gold2)}.st.awaiting_approval,.st.awaiting_human{color:var(--warn)}.st.paused_error{color:var(--bad)}
+.ev{border-left:2px solid var(--line);padding:3px 0 3px 10px;margin:4px 0;font-size:12.5px;color:var(--mut)}.ev b{color:var(--txt)}.ev.tool_call{border-color:var(--gold)}.ev.approval_requested,.ev.approval_decided{border-color:var(--warn)}.ev.finished{border-color:var(--ok)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--gold2)}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:#13110e}.f{margin:8px 0}.conf{color:var(--ok);font-size:12px}.src{color:var(--mut);font-size:11px}
+pre{white-space:pre-wrap;color:var(--mut);margin:4px 0;font:12px/1.4 ui-monospace,Menlo,monospace}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px}.mail{font-size:12px;border-bottom:1px solid var(--line);padding:6px 0}.mail b{color:var(--txt)}
+input[type=number]{width:60px;background:#0f0e0c;border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:5px}
+</style></head><body>
+<header><div class="logo">AURUM</div><div class="tag">construction job agent &middot; Track 01 / Amber Computer</div><div class="spacer"></div><span class="pill" id="date"></span><span class="pill" id="llm"></span></header>
+<main>
+<section><h3>New job</h3><textarea id="goal" placeholder="Give it a job in plain English..."></textarea>
+<div class="row"><button onclick="run()">Run job</button><button class="ghost" onclick="ex(0)">Chase late submittals</button><button class="ghost" onclick="ex(1)">Bids + compliance</button></div>
+<h3 style="margin-top:18px">Jobs</h3><div id="jobs"></div>
+<h3 style="margin-top:18px">Project time</h3><div class="row"><input type="number" id="days" value="7"><button class="ghost" onclick="adv()">Advance days</button><button class="ghost" onclick="rst()">Reset demo</button></div></section>
+<section id="main"><h3>Select a job</h3><div class="tag">Every plan step, tool call and approval appears here as it happens.</div></section>
+<section><h3>Mailbox</h3><div id="world"></div></section>
+</main>
+<script>
+const EX=["Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk.","Level the three switchgear bids and check the generator and UPS datasheets against their specs. Tell me what a buyer must resolve before award."];
+let sel=null;const $=i=>document.getElementById(i);
+function ex(i){$('goal').value=EX[i]}
+async function J(u,m,b){const r=await fetch(u,{method:m||'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});return r.json()}
+async function run(){const g=$('goal').value.trim();if(!g)return;const r=await J('/api/jobs','POST',{goal:g});sel=r.job_id;refresh()}
+async function adv(){await J('/api/time/advance','POST',{days:+$('days').value});refresh()}
+async function rst(){if(confirm('Reset all demo state?')){await J('/api/reset','POST');sel=null;refresh()}}
+async function dec(id,a){await J('/api/approvals/'+id,'POST',{approve:a});refresh()}
+async function appAll(){await J('/api/jobs/'+sel+'/approve_all','POST');refresh()}
+async function ans(){await J('/api/jobs/'+sel+'/answer','POST',{answer:$('ansbox').value});refresh()}
+async function resumeJ(){await J('/api/jobs/'+sel+'/resume','POST');refresh()}
+const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function ev(e){const k=e.kind;let h='';
+ if(k=='tool_call')h=`<b>${esc(e.tool)}</b> <code>${esc(JSON.stringify(e.args)).slice(0,160)}</code> &rarr; ${esc(e.outcome)}`;
+ else if(k=='plan_note')h=`<b>plan</b> ${esc(e.text)}`;else if(k=='approval_requested')h=`<b>approval requested</b> ${esc(e.summary)}`;
+ else if(k=='approval_decided')h=`<b>${e.approved?'approved':'rejected'}</b> ${esc(e.approval_id)}`;else if(k=='status')h=`status: ${esc(e.status)}`;
+ else if(k=='finished')h=`<b>finished</b>`;else h=`<b>${esc(k)}</b> ${esc(JSON.stringify(e)).slice(0,160)}`;
+ return `<div class="ev ${k}">${h}</div>`}
+async function refresh(){
+ const [js,w]=await Promise.all([J('/api/jobs'),J('/api/world')]);
+ $('date').textContent='project date '+w.today;$('llm').textContent=w.llm.model+' · '+w.llm.calls+' calls · $0';
+ $('jobs').innerHTML=js.map(j=>`<div class="job ${j.id==sel?'sel':''}" onclick="sel='${j.id}';refresh()"><span class="st ${j.status}">${j.status}</span>${esc(j.goal).slice(0,70)}<br><small>${j.id} · ${j.step_count} steps</small></div>`).join('')||'<div class="tag">No jobs yet.</div>';
+ $('world').innerHTML='<div class="tag">INBOX</div>'+w.inbox.slice(0,12).map(m=>`<div class="mail"><b>${esc(m.sender)}</b> <small>${m.day}</small><br>${esc(m.body).slice(0,150)}</div>`).join('')+'<div class="tag" style="margin-top:12px">SENT</div>'+(w.outbox.map(m=>`<div class="mail">${m.day} to <b>${esc(m.recipient)}</b><br>${esc(m.subject)}</div>`).join('')||'<div class="tag">nothing sent</div>')+'<div class="tag" style="margin-top:12px">LOG EDITS</div>'+(w.edits.map(e=>`<div class="mail"><b>${esc(e.row_id)}</b> ${esc(e.field)}: ${esc(e.old||'-')} &rarr; ${esc(e.new)}<br><span class="src">evidence ${esc(e.evidence)}</span></div>`).join('')||'<div class="tag">no edits</div>');
+ if(!sel)return;const d=await J('/api/jobs/'+sel);if(d.error)return;const j=d.job,r=j.result;
+ let h=`<h3>${esc(j.goal)}</h3><div class="tag">${j.id} · <span class="st ${j.status}" style="float:none">${j.status}</span></div>`;
+ const busy=(j.status=='running'||j.status=='queued');const pend=busy?[]:d.approvals.filter(a=>a.status=='pending');
+ if(pend.length){h+=`<div class="card"><b>Waiting for your approval (${pend.length})</b><div class="tag">Irreversible actions never run without a yes.</div>`+pend.map(a=>{const m=(d.emails[a.id]||[])[0]||{};return `<div class="card"><b>${esc(a.summary)}</b><pre>${esc(m.body)}</pre><div class="row"><button onclick="dec('${a.id}',true)">Approve</button><button class="bad" onclick="dec('${a.id}',false)">Reject</button></div></div>`}).join('')+`<button class="ghost" onclick="appAll()">Approve all</button></div>`}
+ if(j.status=='awaiting_human'&&r)h+=`<div class="card"><b>Aurum asks:</b> ${esc(r.question)}<div class="row"><input id="ansbox" style="flex:1;background:#0f0e0c;border:1px solid #2a2620;color:#ece6da;border-radius:6px;padding:7px"><button onclick="ans()">Answer</button></div></div>`;
+ if(j.status=='paused_error'||j.status=='paused_steps')h+=`<div class="card">Paused. <button onclick="resumeJ()">Resume</button></div>`;
+ if(r&&r.summary){h+=`<div class="card"><b>Report</b><pre style="color:#ece6da">${esc(r.summary)}</pre>`+(r.findings||[]).map(f=>`<div class="f">${esc(f.statement)}<br><span class="conf">confidence ${f.confidence}</span> <span class="src">${esc((f.sources||[]).slice(0,6).join(', '))}</span></div>`).join('')+((r.needs_human||[]).length?`<div class="f" style="color:var(--warn)"><b>Needs a human</b><br>`+r.needs_human.map(esc).join('<br>')+'</div>':'')+`</div>`}
+ h+='<h3 style="margin-top:14px">Audit log</h3>'+d.log.map(ev).join('');$('main').innerHTML=h}
+setInterval(refresh,2500);refresh();
+</script></body></html>

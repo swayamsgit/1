@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+"""CLI: python run_cli.py "goal text" [--auto-approve]"""
+import sys, time, json
+from aurum import agent, store
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    auto = "--auto-approve" in sys.argv
+    if not args: print(__doc__); return
+    job = agent.start(" ".join(args), background=False)
+    while True:
+        j = store.get_job(job)
+        print(f"[{j['status']}] steps={j['step_count']}")
+        if j["status"] == "awaiting_approval" and auto:
+            for a in store.q("SELECT * FROM approvals WHERE job_id=? AND status='pending'", (job,)):
+                print("  approving:", a["summary"]); agent.decide(a["id"], True, background=False)
+            continue
+        break
+    print(json.dumps(json.loads(j["result"] or "{}"), indent=1))
+
+if __name__ == "__main__": main()

@@ -1,0 +1,9 @@
+po_id,package,vendor_id,description,po_date,lead_time_weeks,promised_delivery,need_by,status,amount_usd_synthetic
+PO-1001,480V Switchgear,V01,480 V low-voltage switchgear lineup,2026-12-23,30,2027-07-17,2027-08-30,Awaiting approved submittal,2344000
+PO-1002,Medium-Voltage Transformers,V02,2500 kVA pad-mount transformers,2026-12-27,48,2027-12-04,2027-12-20,Awaiting approved submittal,2314000
+PO-1003,Chillers,V03,"Air-cooled chillers, 600 ton",2026-12-02,36,2027-08-15,2027-10-25,Awaiting approved submittal,988000
+PO-1004,CRAH Units,V04,Computer room air handlers,2026-12-30,20,2027-05-14,2027-07-20,Awaiting approved submittal,1370000
+PO-1005,Standby Generators,V05,2 MW diesel standby generators,2026-12-11,52,2027-12-05,2028-03-10,Awaiting approved submittal,1790000
+PO-1006,UPS Systems,V06,Static UPS 1200 kVA,2027-01-07,28,2027-07-19,2027-08-25,Awaiting approved submittal,1020000
+PO-1007,Fire Pump Package,V07,Electric fire pump and controller,2026-12-17,16,2027-04-06,2027-06-25,Awaiting approved submittal,974000
+PO-1008,Cable and Tray,V08,LV power cable and cable tray,2027-01-09,10,2027-03-19,2027-06-01,Awaiting approved submittal,1223000

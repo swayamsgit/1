@@ -1,0 +1,5 @@
+SECTION 26 33 53 - STATIC UPS (synthetic excerpt)
+1.01 Rating: 1200 kVA / 1080 kW, double-conversion online.
+1.02 Efficiency: at least 96 % at 50 % to 100 % load in double-conversion mode.
+1.03 Battery: lithium-ion, 10 minutes runtime at full load.
+1.04 Input THD: not greater than 5 %.

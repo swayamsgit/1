@@ -1,0 +1,62 @@
+"""Web console for Aurum. Run: uvicorn aurum.web:app --port 8000"""
+import json
+from pathlib import Path
+from fastapi import FastAPI, Body
+from fastapi.responses import HTMLResponse
+from . import agent, store, config, llm
+
+app = FastAPI(title="Aurum")
+STATIC = Path(__file__).parent / "static"
+
+@app.get("/", response_class=HTMLResponse)
+def index(): return (STATIC / "index.html").read_text()
+
+def _view(j):
+    return {**j, "result": json.loads(j["result"]) if j["result"] else None}
+
+@app.get("/api/jobs")
+def jobs(): return [_view(j) for j in store.q("SELECT * FROM jobs ORDER BY created DESC")]
+
+@app.post("/api/jobs")
+def create(body: dict = Body(...)):
+    return {"job_id": agent.start(body["goal"], background=True)}
+
+@app.get("/api/jobs/{jid}")
+def job(jid: str):
+    j = store.get_job(jid)
+    if not j: return {"error": "not found"}
+    return {"job": _view(j), "log": store.read_audit(jid, 400),
+            "approvals": store.q("SELECT * FROM approvals WHERE job_id=? ORDER BY created", (jid,)),
+            "emails": {a["id"]: store.q("SELECT body, subject, recipient FROM mail WHERE id=?", (json.loads(a["args"]).get("draft_id"),)) for a in store.q("SELECT * FROM approvals WHERE job_id=?", (jid,))}}
+
+@app.post("/api/approvals/{aid}")
+def decide(aid: str, body: dict = Body(...)):
+    return agent.decide(aid, bool(body.get("approve")), body.get("note", ""), background=True)
+
+@app.post("/api/jobs/{jid}/approve_all")
+def approve_all(jid: str):
+    pend = store.q("SELECT id FROM approvals WHERE job_id=? AND status='pending'", (jid,))
+    for a in pend: agent.decide(a["id"], True, background=True)
+    return {"approved": len(pend)}
+
+@app.post("/api/jobs/{jid}/answer")
+def answer(jid: str, body: dict = Body(...)):
+    agent.resume(jid, True, note="Human answer: " + body["answer"]); return {"ok": True}
+
+@app.post("/api/jobs/{jid}/resume")
+def resume(jid: str):
+    agent.resume(jid, True, note="Resume: continue where you left off, do not repeat completed actions."); return {"ok": True}
+
+@app.get("/api/world")
+def world():
+    return {"today": store.today().isoformat(),
+            "inbox": store.q("SELECT id,day,sender,subject,body FROM mail WHERE box='inbox' AND day<=? ORDER BY day DESC", (store.today().isoformat(),)),
+            "outbox": store.q("SELECT id,day,recipient,subject FROM mail WHERE box='outbox' ORDER BY day DESC"),
+            "edits": store.q("SELECT row_id,field,old,new,evidence FROM edits ORDER BY id DESC"),
+            "llm": {"model": config.MODEL, **llm.USAGE}}
+
+@app.post("/api/time/advance")
+def advance(body: dict = Body(...)): return {"today": store.advance(int(body.get("days", 1))).isoformat()}
+
+@app.post("/api/reset")
+def reset(): store.reset(True); return {"ok": True}

@@ -1,0 +1,5 @@
+Marlow UPS & Battery (synthetic) - ML-1200 static UPS datasheet
+Output: 1200 kVA / 1080 kW, double-conversion online.
+Efficiency: 96.5 % at 50 % to 100 % load, double-conversion mode.
+Battery: lithium-ion, 8 minutes at full load.
+Input THD: 3 %.

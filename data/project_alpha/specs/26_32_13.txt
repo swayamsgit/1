@@ -1,0 +1,6 @@
+SECTION 26 32 13 - ENGINE GENERATORS (synthetic excerpt)
+1.01 Rating: 2000 kW standby at 0.8 power factor, 480 V, 60 Hz.
+1.02 Emissions: EPA Tier 2 minimum; Tier 4 Final required where the AHJ requires it.
+1.03 Fuel: ultra-low-sulfur diesel, 48-hour run time at full load from base tank.
+1.04 Sound: not greater than 75 dBA at 23 ft with weather-protective enclosure.
+1.05 Controls: paralleling switchgear compatible, remote annunciator.

@@ -1,0 +1,34 @@
+{
+ "V01": {
+  "behaviour": "responsive",
+  "delay_days": 1
+ },
+ "V02": {
+  "behaviour": "slow",
+  "delay_days": 5
+ },
+ "V03": {
+  "behaviour": "responsive",
+  "delay_days": 2
+ },
+ "V04": {
+  "behaviour": "never",
+  "delay_days": 0
+ },
+ "V05": {
+  "behaviour": "contradictory",
+  "delay_days": 2
+ },
+ "V06": {
+  "behaviour": "responsive",
+  "delay_days": 3
+ },
+ "V07": {
+  "behaviour": "responsive",
+  "delay_days": 2
+ },
+ "V08": {
+  "behaviour": "slow",
+  "delay_days": 6
+ }
+}

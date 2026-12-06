@@ -1,0 +1,6 @@
+{
+ "responsive": "Thanks for the nudge. Submittal {sid} will be uploaded by {date}. Regards, {vendor}.",
+ "slow": "Apologies for the delay. Our engineering team will have {sid} ready by {date}.",
+ "contradictory": "We already sent {sid} last month and it is approved. (Note: our records show it was never submitted. Please disregard if you cannot find it.)",
+ "never": ""
+}

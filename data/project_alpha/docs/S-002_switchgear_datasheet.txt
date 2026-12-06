@@ -1,0 +1,6 @@
+Northgate Electrical Co. (synthetic) - NG-4000 LV Switchgear datasheet rev B
+Voltage: 480Y/277 V, 3-phase 4-wire. Main bus: 4000 A, copper.
+Interrupting rating: 50 kA RMS symmetrical at 480 V.
+Enclosure: NEMA 1, front-accessible, bolted bus connections.
+Metering: power-quality meters with Modbus TCP on mains; feeders use analog meters.
+Seismic: certified to IBC 2018 for Ip = 1.5.

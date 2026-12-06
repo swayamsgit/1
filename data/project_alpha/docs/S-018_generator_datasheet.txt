@@ -1,0 +1,6 @@
+Ostrander Generators (synthetic) - OG-2000 standby generator datasheet
+Output: 2000 kW standby, 0.8 PF, 480 V, 60 Hz.
+Emissions: EPA Tier 2 certified. Tier 4 Final available as option with SCR system at extra cost.
+Fuel system: base tank sized for 36 hours at full load.
+Sound level: 73 dBA at 23 ft with weather-protective enclosure.
+Controls: paralleling-ready, remote annunciator included.
