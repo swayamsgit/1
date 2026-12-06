@@ -1,0 +1,6 @@
+SECTION 22 63 00 - MEDICAL GAS OUTLETS (synthetic excerpt)
+1.01 Pressure rating: minimum 150 psi.
+1.02 Operating temperature: -20 F to 120 F.
+1.03 Flow: not less than 4 SCFM at rated pressure.
+1.04 Connection: DISS.
+1.05 Listing: UL listed.

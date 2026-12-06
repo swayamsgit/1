@@ -1,0 +1,4 @@
+po_id,package,vendor_id,description,po_date,lead_time_weeks,promised_delivery,need_by,status,amount_usd_synthetic
+PO-7,Passenger Elevators,V1,"Traction passenger elevators, 4 cars",2027-01-04,40,2027-10-11,2027-11-01,Awaiting approved submittal,1800000
+PO-8,Structural Steel Joists,V2,Open web steel joists and deck,2027-01-04,14,2027-04-12,2027-04-30,Awaiting approved submittal,600000
+PO-9,Rooftop AHU,V3,Rooftop air handling units,2027-01-10,26,2027-07-14,2027-08-15,Awaiting approved submittal,900000

@@ -1,0 +1,6 @@
+SECTION 14 21 00 - ELECTRIC TRACTION ELEVATORS (synthetic excerpt)
+1.01 Rated capacity: 2500 lb.
+1.02 Rated speed: 350 fpm.
+1.03 Door opening: 42 in. wide, side-opening.
+1.04 Machine room: machine-room-less (MRL) configuration.
+1.05 Travel: 6 stops, 62 ft total.

@@ -1,0 +1,6 @@
+Corvid Air Handling (synthetic) - MG-4 wall outlet
+Working pressure: 1100 kPa.
+Temperature range: -30 C to 49 C.
+Flow at rated pressure: 3.9 SCFM.
+Connection: Diameter Index Safety System fitting.
+CE marked. Meets all applicable specifications.

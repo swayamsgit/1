@@ -80,3 +80,9 @@ def test_extra_tools_are_off_by_default_so_the_replay_cache_stays_valid():
 def test_abbreviations_match_and_glossary_does_not_force_a_link():
     assert "medium" in linking.tokens("MV xfmr") and "air" in linking.tokens("Rooftop AHU")
     assert linking._score(linking.tokens("Cooling Plant"), linking.tokens("Install chillers")) < 0.6
+
+def test_unit_conversions_are_computed_in_code_and_absent_when_nothing_converts():
+    spec = "1.01 Pressure rating: minimum 150 psi.\n1.02 Operating temperature: -20 F to 120 F."
+    hints = specialists.conversion_hints(spec, "Working pressure: 1100 kPa.\nTemperature range: -30 C to 49 C.")
+    assert "1100 kpa = 159.54 psi" in hints and "-30 c = -22.00 f" in hints
+    assert specialists.conversion_hints("Rating: 1200 kVA. Efficiency 96 %.", "Output: 1200 kVA. Efficiency 96.5 %.") == []

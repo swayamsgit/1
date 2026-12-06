@@ -1,0 +1,6 @@
+Corvid Air Handling (synthetic) - CR-20 rooftop unit
+Supply air: 20,000 cfm nominal.
+Filters: MERV 11 pleated.
+Sound level: 72 dBA at 10 ft.
+Supply fan speed is controlled by a VFD.
+Parts warranty: 1 year.

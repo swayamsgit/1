@@ -1,0 +1,6 @@
+SECTION 23 74 13 - PACKAGED ROOFTOP AIR HANDLING UNITS (synthetic excerpt)
+1.01 Supply airflow: 20,000 cfm.
+1.02 Filtration: MERV 13 minimum.
+1.03 Sound: not greater than 75 dBA at 10 ft.
+1.04 Supply fan control: variable frequency drive.
+1.05 Warranty: 5 years parts.

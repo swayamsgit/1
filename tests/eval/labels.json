@@ -1,0 +1,32 @@
+{
+ "H-1": {
+  "350 fpm": "deviates",
+  "2500 lb": "complies",
+  "42 in": "complies",
+  "machine-room-less": "missing",
+  "6 stops": "complies"
+ },
+ "H-2": {
+  "50 ksi": "complies",
+  "L/360": "deviates",
+  "G90": "missing",
+  "2.5 in": "complies"
+ },
+ "H-3": {
+  "20,000 cfm": "complies",
+  "MERV 13": "deviates",
+  "75 dBA": "complies",
+  "variable frequency": "complies",
+  "5 years": "deviates"
+ },
+ "H-4": {
+  "150 psi": "complies",
+  "-20 f": "complies",
+  "4 scfm": "deviates",
+  "diss": "complies",
+  "ul listed": [
+   "missing",
+   "deviates"
+  ]
+ }
+}

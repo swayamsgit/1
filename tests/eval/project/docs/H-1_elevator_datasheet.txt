@@ -1,0 +1,5 @@
+Lakeside Elevator Corp (synthetic) - LX-2500 traction passenger elevator
+Capacity: 2500 lb.
+Speed: 300 fpm.
+Door: 42 in. side-opening.
+Travel: up to 6 stops, 62 ft.

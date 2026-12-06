@@ -1,0 +1,5 @@
+SECTION 05 21 00 - STEEL JOIST FRAMING (synthetic excerpt)
+1.01 Yield strength: minimum 50 ksi.
+1.02 Live load deflection: not greater than L/360.
+1.03 Finish: G90 galvanized.
+1.04 Bearing: minimum 2.5 in. on masonry.

@@ -23,6 +23,41 @@ def _finish(result, confidences):
     result["needs_human"] = conf < CONFIDENCE_THRESHOLD or result.get("dropped_unverified", 0) > 0
     return result
 
+# Unit conversions are done in code, not by the model. For each quantity in the supplier document whose unit family also
+# appears in the spec in a different unit, a hint line is added to the prompt. No hint is added when nothing converts.
+_UNITS = {  # unit -> (family, factor to base, offset)
+    "psi": ("pressure", 6.894757, 0), "kpa": ("pressure", 1.0, 0), "mpa": ("pressure", 1000.0, 0), "bar": ("pressure", 100.0, 0),
+    "c": ("temp", 1.0, 0), "f": ("temp", None, None),
+    "mm": ("length", 1.0, 0), "in": ("length", 25.4, 0), "ft": ("length", 304.8, 0), "m": ("length", 1000.0, 0),
+    "kg": ("mass", 1.0, 0), "lb": ("mass", 0.45359237, 0), "lbs": ("mass", 0.45359237, 0),
+    "kw": ("power", 1.0, 0), "hp": ("power", 0.7457, 0),
+}
+_QTY = re.compile(r"(-?\d[\d,]*(?:\.\d+)?)\s*(?:\u00b0\s*)?(psi|kpa|mpa|bar|c|f|mm|in|ft|m|kg|lbs|lb|kw|hp)\b", re.I)
+
+def _qtys(text):
+    out = []
+    for m in _QTY.finditer(text):
+        try: out.append((float(m.group(1).replace(",", "")), m.group(2).lower()))
+        except ValueError: pass
+    return out
+
+def _convert(v, u, to):
+    fam = _UNITS[u][0]
+    if fam == "temp":
+        c = v if u == "c" else (v - 32) / 1.8
+        return c if to == "c" else c * 1.8 + 32
+    return v * _UNITS[u][1] / _UNITS[to][1]
+
+def conversion_hints(spec_t, doc_t):
+    spec_units = {}
+    for _, u in _qtys(spec_t): spec_units.setdefault(_UNITS[u][0], u)
+    hints = []
+    for v, u in _qtys(doc_t):
+        fam = _UNITS[u][0]; to = spec_units.get(fam)
+        if to and to != u and not (u in ("lb", "lbs") and to in ("lb", "lbs")):
+            hints.append(f"{v:g} {u} = {_convert(v, u, to):.2f} {to}")
+    return list(dict.fromkeys(hints))
+
 SPEC_SYS = ("You are a submittal compliance checker for construction. Compare the supplier document to the specification line by line. "
             "Use ONLY the two texts given. Never invent requirements or values. For each spec requirement output a status: "
             "complies, deviates, or missing (the supplier document does not address it). Quote the exact supplier text and spec text you relied on, "
@@ -40,7 +75,9 @@ def check_compliance(submittal_id):
     if not spec_file.exists():
         return {"submittal_id": submittal_id, "error": f"no spec text on file for section {s['spec_section']}", "needs_human": True, "confidence": 0.0}
     spec_t, doc_t = spec_file.read_text(), doc.read_text()
-    out = llm.json_out(SPEC_SYS, f"SPEC ({spec_file.name}):\n{_numbered(spec_t)}\n\nSUPPLIER DOCUMENT ({doc.name}):\n{_numbered(doc_t)}")
+    hints = conversion_hints(spec_t, doc_t)
+    hint_block = ("\n\nUNIT CONVERSIONS computed by code (use these, do not convert yourself):\n" + "\n".join(hints)) if hints else ""
+    out = llm.json_out(SPEC_SYS, f"SPEC ({spec_file.name}):\n{_numbered(spec_t)}\n\nSUPPLIER DOCUMENT ({doc.name}):\n{_numbered(doc_t)}{hint_block}")
     items, unverified, confs = [], [], []
     for it in out.get("items", []):
         ok_spec = _verify_quote(it.get("spec_quote", ""), spec_t)
