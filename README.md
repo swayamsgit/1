@@ -59,7 +59,7 @@ Specialists: **spec compliance** (supplier datasheet vs spec, complies/deviates/
 | Mode | Env | Notes |
 |---|---|---|
 | **Offline replay** (no key, no network) | `ONE_PROVIDER=offline` | Replays the recorded responses for the demo jobs from `data/replay_cache.json`. Zero external calls: the console, approvals and the 7 day mailbox timeline all work. |
-| **Groq** (default live) | `GROQ_API_KEY` | Free tier. Model `llama-3.3-70b-versatile` (`ONE_GROQ_MODEL`). |
+| **Groq** (default live) | `GROQ_API_KEY` | Free tier (8k tokens/min, so about one step a minute). Model `openai/gpt-oss-120b`, the tool-calling model recorded for the offline fixtures (`ONE_GROQ_MODEL`). |
 | **Gemini** (fallback) | `GEMINI_API_KEY` | Free tier. `gemini-3.5-flash-lite` (`ONE_MODEL`), fallback `gemini-3.5-flash`. |
 | **OpenRouter** | `OPENROUTER_API_KEY` | Free models: `meta-llama/llama-3.3-70b-instruct:free` (default), deepseek free variants (`ONE_OPENROUTER_MODEL`). |
 | **Ollama** (fully local, no key) | `ONE_OLLAMA_HOST`, `ONE_OLLAMA_MODEL` (default `llama3.1`) | OpenAI-compatible endpoint at `http://localhost:11434`. |
@@ -77,6 +77,17 @@ Offline mode replays only the model responses that have been recorded into `data
 
 - Speed (Gemini free tier): the chase-late-submittals job reaches its approval step in about 7 to 10 s and the full cycle (approve, wait 7 simulated days, update the log, final report) in about 25 s. A single specialist call takes 4 to 5 s.
 - Rate limits: retries with backoff on 429/5xx.
+
+## WhatsApp channel (optional)
+
+`one/whatsapp.py` is a WhatsApp Cloud API channel on the same agent and the same approval gate.
+Text the number a job, get each outbound email as an Approve/Reject button message, get the final report back.
+
+- Webhook: `GET/POST /webhook/whatsapp` (verify token handshake, `X-Hub-Signature-256` check when `WHATSAPP_APP_SECRET` is set).
+- Only `WHATSAPP_OWNER` (one number) can command the agent. Everyone else is ignored.
+- Webhook retries are deduplicated by message id, so a retry never starts a second job or sends a second approval prompt.
+- Env: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_OWNER`, `WHATSAPP_APP_SECRET`.
+- Tested with `python3 tests/test_whatsapp.py` against a local fake Graph API. Live status is noted in Limits.
 
 ## Data
 

@@ -3,9 +3,12 @@ import json
 from pathlib import Path
 from fastapi import FastAPI, Body
 from fastapi.responses import HTMLResponse
-from . import agent, store, config, llm
+from . import agent, store, config, llm, whatsapp
 
 app = FastAPI(title="1")
+app.include_router(whatsapp.router)
+@app.on_event("startup")
+def _wa(): whatsapp.start_poller()
 STATIC = Path(__file__).parent / "static"
 
 @app.get("/", response_class=HTMLResponse)

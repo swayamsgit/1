@@ -2,7 +2,7 @@
 
 Providers (ONE_PROVIDER, default: auto):
   offline    replay recorded model responses, no key, no network (for judges)
-  groq       Groq cloud (default live). GROQ_API_KEY, model ONE_GROQ_MODEL (llama-3.3-70b-versatile)
+  groq       Groq cloud (default live). GROQ_API_KEY, model ONE_GROQ_MODEL (openai/gpt-oss-120b)
   gemini     Gemini free tier. GEMINI_API_KEY, models ONE_MODEL / ONE_FALLBACK_MODEL
   openrouter OpenRouter free models. OPENROUTER_API_KEY, model ONE_OPENROUTER_MODEL
   ollama     fully local, no key. ONE_OLLAMA_HOST (default http://localhost:11434), ONE_OLLAMA_MODEL
@@ -90,7 +90,7 @@ def _post_gemini(model, body, timeout=90):
 def _oa_settings(prov):
     if prov == "groq":
         return ("https://api.groq.com/openai/v1", os.environ.get("GROQ_API_KEY", ""),
-                os.environ.get("ONE_GROQ_MODEL", "llama-3.3-70b-versatile"))
+                os.environ.get("ONE_GROQ_MODEL", "openai/gpt-oss-120b"))
     if prov == "openrouter":
         return ("https://openrouter.ai/api/v1", os.environ.get("OPENROUTER_API_KEY", ""),
                 os.environ.get("ONE_OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"))
