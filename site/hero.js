@@ -1,7 +1,7 @@
 (()=>{
 const q=new URLSearchParams(location.search),FORCE_P=q.has('p')?+q.get('p'):null,FORCE_T=q.has('t')?+q.get('t'):null;
 const V=document.getElementById('vox'),Gc=document.getElementById('glow'),vc=V.getContext('2d'),gc=Gc.getContext('2d');
-const one=document.getElementById('one'),scenes=['s0','s1','cols','s2'].map(i=>document.getElementById(i));
+const scenes=['s0','s1','cols','s2'].map(i=>document.getElementById(i));
 const N=44;let W,H,DPR=1;
 function size(){W=innerWidth;H=innerHeight;V.width=W;V.height=H;Gc.width=W>>1;Gc.height=H>>1}
 size();addEventListener('resize',()=>{size();if(FORCE_T!=null)frame(0)});
@@ -27,8 +27,8 @@ function draw(t,p){
  const mode=win(p,.30,.40,.64,.74); // columns state
  const calm=sm(clamp((p-.72)/.2)); // fade to calm
  let b=(t*.12+p*1.4)%(Math.PI*2);if(b>Math.PI)b-=Math.PI*2;const yaw=b*(1-mode)+.12*mode,cs=Math.cos(yaw),sn=Math.sin(yaw);
- const S=Math.min(W,H*1.5)/ (N*1.05)*mix(.74,.72,mode)*mix(1,1.15,sm(clamp(p/.3)));
- const cxp=W*mix(.66,.5,mode),cyp=H*mix(.5,.62,mode);
+ const S=Math.min(W,H*1.5)/ (N*1.05)*(p<.3?mix(1.1,2.5,sm(p/.3)):mix(2.5,.72,sm(clamp((p-.3)/.12))));
+ const cxp=W*mix(.64,.5,mode),cyp=H*mix(.5,.62,mode);
  const cells=[];
  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=i-N/2,y=j-N/2;if(Math.hypot(x,y)>N/2&&mode<.5)continue;
   let h=field(i,j,t,mode,p);if(h<.6)continue;h=Math.round(h);
@@ -46,15 +46,9 @@ function draw(t,p){
  }
  gc.clearRect(0,0,W>>1,H>>1);gc.drawImage(V,0,0,W>>1,H>>1);
  // blur between states
- const blur=Math.max(win(p,.18,.26,.28,.36)*14,calm*18,win(p,.60,.66,.70,.76)*10);
+ const blur=Math.max(win(p,.14,.24,.26,.36)*16,calm*18,win(p,.60,.66,.70,.76)*10);
  V.style.filter=blur>.3?`blur(${blur}px)`:'none';
  V.style.opacity=mix(1,.55,calm);
- // giant 1
- const s1=p<.3?mix(1,5.2,sm(p/.3)):mix(5.2,9,sm(clamp((p-.3)/.2)));
- const o1=p<.3?1:1-sm(clamp((p-.28)/.12));
- const tx=mix(W*.2,W*.1,sm(clamp(p/.3))),ty=mix(H*.08,-H*.5,sm(clamp(p/.3)));
- one.style.transform=`translate(${tx}px,${ty}px) rotate(${-6+p*10}deg) scale(${s1})`;
- one.style.opacity=o1;one.style.filter=`blur(${win(p,.2,.3,.3,.4)*10}px) drop-shadow(0 0 40px rgba(80,80,255,.6))`;
  // scenes
  const ops=[win(p,-.1,0,.12,.24),win(p,.04,.12,.30,.42),win(p,.40,.5,.66,.74),win(p,.72,.82,1.1,1.2)];
  scenes.forEach((el,i)=>{el.style.opacity=ops[i];el.style.transform=(i==3?'translate(-50%,-50%) ':'')+`translateY(${(1-ops[i])*24}px)`;el.style.filter=ops[i]<.99?`blur(${(1-ops[i])*8}px)`:'none';el.style.pointerEvents=ops[i]>.5?'auto':'none'});

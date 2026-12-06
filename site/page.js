@@ -3,7 +3,11 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(el.parentElement.classList.contains('g4')||el.parentElement.classList.contains('g5')||el.parentElement.classList.contains('rows')?(Array.from(el.parentElement.children).indexOf(el)*80):0)+'ms';io.observe(el)});
 // approval card
 const ap=document.getElementById('ap'),res=document.getElementById('res');
-ap&&ap.addEventListener('click',()=>{res.textContent='approved by human. send_email executed. idempotency key k-0412 recorded.';ap.disabled=true;ap.style.opacity=.5});
+const rej=document.getElementById('rej');
+ap&&ap.addEventListener('click',()=>{res.textContent='approved by human. send_email executed. idempotency key k-0412 recorded.';ap.disabled=true;ap.style.opacity=.5;if(rej){rej.disabled=true;rej.style.opacity=.5}});
+rej&&rej.addEventListener('click',()=>{res.textContent='rejected by human. draft discarded. decision logged to the audit trail.';rej.disabled=true;rej.style.opacity=.5;ap.disabled=true;ap.style.opacity=.5});
+const pg=document.getElementById('prog');
+pg&&addEventListener('scroll',()=>{const m=document.documentElement.scrollHeight-innerHeight;pg.style.width=(scrollY/m*100)+'%'},{passive:true});
 // small voxel icons
 document.querySelectorAll('canvas.ic').forEach(cv=>{const k=+cv.dataset.k;const dpr=2;const w=cv.clientWidth||240,h=120;cv.width=w*dpr;cv.height=h*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
  const S=9,ox=w/2,oy=76;
@@ -17,3 +21,5 @@ document.querySelectorAll('canvas.ic').forEach(cv=>{const k=+cv.dataset.k;const 
 });
 })();
 if(location.search.includes('all=1')){document.querySelectorAll('.rv').forEach(e=>{e.classList.add('in');e.style.transition='none'});const t=document.getElementById('track');if(t)t.style.display='none'}
+const _q=new URLSearchParams(location.search);
+if(_q.has('jump')){document.documentElement.style.scrollBehavior='auto';const _el=document.getElementById(_q.get('jump'));_el&&_el.scrollIntoView()}

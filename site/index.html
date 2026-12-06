@@ -1,19 +1,38 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1 | a construction job agent</title>
 <meta name="description" content="Hand 1 a job in plain English. It plans, conducts specialist agents, asks before anything irreversible, logs everything and keeps going for days.">
 <link rel="stylesheet" href="style.css"></head><body>
+<div id="prog"></div>
 <div id="track"><div id="stage">
 <canvas id="glow"></canvas><canvas id="vox"></canvas>
-<svg id="one" viewBox="-20 -20 360 470" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#b9c0ff"/></linearGradient></defs><g fill="url(#mg)"><polygon points="120,34 156,0 270,0 270,226 120,226"/><polygon points="0,150 104,40 104,150 0,236"/><polygon points="120,246 270,246 270,382 120,382"/><polygon points="24,400 318,400 318,420 296,440 24,440"/></g><g fill="#fff"><g><rect x="-20" y="176" width="12" height="12" opacity=".6"/><rect x="-20" y="200" width="12" height="12" opacity=".35"/><rect x="-8" y="224" width="12" height="12" opacity=".2"/><rect x="290" y="246" width="12" height="12" opacity=".7"/><rect x="308" y="264" width="12" height="12" opacity=".4"/></g></g></svg>
-<div id="nav" class="glass"><a class="brand" href="#top"><svg viewBox="-20 -20 360 470" height="26" fill="#fff"><polygon points="120,34 156,0 270,0 270,226 120,226"/><polygon points="0,150 104,40 104,150 0,236"/><polygon points="120,246 270,246 270,382 120,382"/><polygon points="24,400 318,400 318,420 296,440 24,440"/></svg></a><a class="nl" href="#specialists">Specialists</a><a class="nl" href="#trust">Guarantees</a><a class="nl" href="#run">Run it</a><a class="pill" href="https://github.com/swayamsgit/1">GitHub</a></div>
-<div id="s0" class="scene"><div class="lab" style="margin-bottom:14px">Kaya AI Grand Challenge / Track 01</div><h1>A job goes in.<br>The whole job comes out.</h1><p>1 is a construction job agent. It reads the project, conducts specialist agents, and holds for a human before anything irreversible.</p><a class="pill" href="#run">Run the demo</a></div>
+<div id="nav" class="glass"><a class="brand" href="#top"><svg viewBox="-20 -20 360 470" height="26" fill="#fff"><polygon points="120,34 156,0 270,0 270,226 120,226"/><polygon points="0,150 104,40 104,150 0,236"/><polygon points="120,246 270,246 270,382 120,382"/><polygon points="24,400 318,400 318,420 296,440 24,440"/></svg></a><a class="nl" href="#demo">Demo</a><a class="nl" href="#specialists">Specialists</a><a class="nl" href="#trust">Guarantees</a><a class="nl" href="#run">Run it</a><a class="pill" href="https://github.com/swayamsgit/1">GitHub</a></div>
+<div id="s0" class="scene"><div class="lab" style="margin-bottom:14px">Kaya AI Grand Challenge / Track 01</div><h1>A job goes in.<br>The whole job comes out.</h1><p>1 is a construction job agent. It reads the project, conducts specialist agents, and holds for a human before anything irreversible.</p><a class="pill" href="#demo">Run the demo</a></div>
 <div id="s1" class="scene glass"><div class="lab" style="margin-bottom:8px">Audit log / live</div><div id="log"></div></div>
 <div id="cols" class="scene glass"><div class="lab">7-day run</div><div class="r" id="colbars"></div><div class="d"><span>D0</span><span>D1</span><span>D2</span><span>D3</span><span>D4</span><span>D5</span><span>D7</span></div></div>
-<div id="s2" class="scene"><div class="lab" style="margin-bottom:18px">Hand it the job</div><h2>Every action logged.<br>Nothing sent unasked.</h2><p>Specialists for submittals, specs, bids and delivery risk. Runs for days. Resumes after a restart.</p><div class="row"><a class="pill" href="https://github.com/swayamsgit/1">View on GitHub</a><a class="pill g" href="#specialists">See how it works</a></div></div>
+<div id="s2" class="scene"><div class="lab" style="margin-bottom:18px">Hand it the job</div><h2>Every action logged.<br>Nothing sent unasked.</h2><p>Specialists for submittals, specs, bids and delivery risk. Runs for days. Resumes after a restart.</p><div class="row"><a class="pill" href="https://github.com/swayamsgit/1">View on GitHub</a><a class="pill g" href="#demo">Try the demo</a></div></div>
 <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
 <div id="cap">scroll</div>
 </div></div>
 
 <main>
+<section id="demo" class="sec"><div class="lab rv">00 / Live demo</div><h2 class="rv">Type a job.<br>Watch it work.</h2>
+<p class="sub rv">A scripted run of the same loop the real agent follows: plan, conduct the specialists, hold at the gate, execute on approval, cite the evidence. Nothing leaves the page.</p>
+<div class="demogrid">
+<div class="glass democon rv">
+<div class="lab">Job</div>
+<div class="goalrow"><input id="goal" spellcheck="false" value="Chase every late submittal on the Riverside Tower fit-out and flag the riskiest delivery."><button class="pill" id="go">Run</button></div>
+<div class="lab" style="margin-top:18px">Plan <span id="dstage" class="stagechip">idle</span></div>
+<div id="plan"></div>
+</div>
+<div class="glass demoright rv">
+<canvas id="dnet"></canvas>
+<div class="lab" style="margin-top:10px">Console <span class="dmuted">web console, replayed</span></div>
+<div id="dlog"></div>
+</div>
+</div>
+<div id="dgate" class="glass rv"><div class="lab">Approval required / send_email <span class="dmuted">tool call held, not executed</span></div><p class="to">To: Voltline Electrical <span>known contact</span></p><p class="body" id="dgatebody">"Submittal S-14 is 11 days past due and sits on the critical path. Please confirm a resubmittal date by Friday."</p><div class="btns"><button class="pill" id="dok">Approve</button><button class="pill g" id="dno">Reject</button></div><div class="res" id="dres"></div></div>
+<div id="dout" class="lab"></div>
+</section>
+
 <section id="specialists" class="sec"><div class="lab rv">01 / The conductor</div><h2 class="rv">One agent.<br>Four specialists.</h2>
 <p class="sub rv">1 breaks a goal into parts and hands each to a specialist. Every specialist also runs standalone over MCP, so Amber or any other agent can call it directly.</p>
 <div class="g4">
@@ -25,7 +44,7 @@
 
 <section id="gate" class="sec"><div class="split">
 <div><div class="lab rv">02 / The approval gate</div><h2 class="rv">It asks first.</h2><p class="sub rv">send_email never runs directly. It is queued as an approval request. Only a human approval executes it, and an idempotency key means a retry after a crash never sends twice. Jobs survive a killed process and resume from SQLite.</p></div>
-<div class="glass gatecard rv"><div class="lab">Approval required / send_email</div><p class="to">To: Voltline Electrical <span>known contact</span></p><p class="body">"Submittal S-14 is 11 days past due and sits on the critical path. Please confirm a resubmittal date by Friday."</p><div class="btns"><button class="pill" id="ap">Approve</button><button class="pill g">Reject</button></div><div class="res" id="res"></div></div>
+<div class="glass gatecard rv"><div class="lab">Approval required / send_email</div><p class="to">To: Voltline Electrical <span>known contact</span></p><p class="body">"Submittal S-14 is 11 days past due and sits on the critical path. Please confirm a resubmittal date by Friday."</p><div class="btns"><button class="pill" id="ap">Approve</button><button class="pill g" id="rej">Reject</button></div><div class="res" id="res"></div></div>
 </div></section>
 
 <section id="trust" class="sec"><div class="lab rv">03 / What it will not do</div><h2 class="rv">Built to be checked.</h2>
@@ -37,15 +56,21 @@
 <div class="row3 glass rv"><b>Works over days</b><span>Simulated 7-day runs. Kill the process, resume, and it never repeats an action.</span></div>
 </div></section>
 
-<section id="run" class="sec"><div class="lab rv">04 / Run it</div><h2 class="rv">Five ways to run it.<br>Two need no key.</h2>
-<div class="g5">
-<div class="glass p hot rv"><b>Offline replay</b><span>no key</span><p>The recorded 7-day run replays end to end: console, approvals, mailbox. Zero external calls.</p></div>
-<div class="glass p rv"><b>Groq</b><span>GROQ_API_KEY</span><p>Default live provider. Llama 3.3 70B on the free tier.</p></div>
-<div class="glass p rv"><b>Gemini</b><span>GEMINI_API_KEY</span><p>Documented fallback. Free key from AI Studio.</p></div>
-<div class="glass p rv"><b>OpenRouter</b><span>OPENROUTER_API_KEY</span><p>One key, many models, including free Llama and DeepSeek variants.</p></div>
-<div class="glass p rv"><b>Ollama</b><span>no key</span><p>A fully local live run. Pull a model, point 1 at localhost:11434.</p></div>
+<section id="timeline" class="sec"><div class="lab rv">04 / The 7-day run, scrubbed</div><h2 class="rv">Seven days.<br>One timeline.</h2>
+<p class="sub rv">The recorded run, hour by hour. Drag the cursor across it and the audit log jumps to that moment.</p>
+<div class="glass tl rv"><input type="range" id="tscr" min="0" max="96" value="96" step="1"><div class="tlmeta"><span id="tltime">Day 7, 08:12</span><span id="tlcount">24 logged actions</span></div><div id="tllog"></div></div>
+</section>
+
+<section id="run" class="sec"><div class="lab rv">05 / Run it</div><h2 class="rv">Pick a provider.<br>Two need no key.</h2>
+<div class="g5" id="providers">
+<div class="glass p hot rv" data-p="Offline replay"><b>Offline replay</b><span>no key</span><p>The recorded 7-day run replays end to end: console, approvals, mailbox. Zero external calls.</p></div>
+<div class="glass p rv" data-p="Groq"><b>Groq</b><span>GROQ_API_KEY</span><p>Default live provider. Llama 3.3 70B on the free tier.</p></div>
+<div class="glass p rv" data-p="Gemini"><b>Gemini</b><span>GEMINI_API_KEY</span><p>Documented fallback. Free key from AI Studio.</p></div>
+<div class="glass p rv" data-p="OpenRouter"><b>OpenRouter</b><span>OPENROUTER_API_KEY</span><p>One key, many models, including free Llama and DeepSeek variants.</p></div>
+<div class="glass p rv" data-p="Ollama"><b>Ollama</b><span>no key</span><p>A fully local live run. Pull a model, point 1 at localhost:11434.</p></div>
 </div>
-<pre class="glass code rv"><span class="c"># install</span>
+<pre class="glass code rv"><span class="c" id="provnote"># offline replay selected</span>
+<span class="c"># install</span>
 pip install -r requirements.txt
 <span class="c"># web console with approval buttons and live audit log</span>
 uvicorn one.web:app --port 8000
@@ -56,4 +81,4 @@ python -m one.mcp_server</pre>
 </section>
 <footer><span>1 / Kaya AI Grand Challenge, Track 01</span><span>All project data is synthetic. MIT license.</span></footer>
 </main>
-<script src="hero.js"></script><script src="page.js"></script></body></html>
+<script src="hero.js"></script><script src="demo.js"></script><script src="page.js"></script></body></html>
