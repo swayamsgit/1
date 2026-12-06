@@ -111,8 +111,15 @@ def resume(job, background=True, note=None):
     if not background: run(job); return job
     t = threading.Thread(target=lambda: _safe(job), daemon=True); _threads[job] = t; t.start(); return job
 
+CONTINUE_NOTE = "Continue where you left off; do not repeat completed actions."   # same text run_cli.py uses
+
 def _safe(job):
-    try: run(job)
+    try:
+        run(job)
+        for _ in range(20):   # long jobs hit the per-run step budget: keep going on their own
+            j = store.get_job(job)
+            if not j or j["status"] != "paused_steps": break
+            store.add_history(job, "user", {"parts": [{"text": CONTINUE_NOTE}]}); run(job)
     except Exception as e:
         store.audit(job, "crash", {"error": repr(e), "trace": traceback.format_exc()[-800:]}); store.set_status(job, "paused_error", {"error": repr(e)})
 

@@ -1,5 +1,5 @@
 """Record the demo segments of the web console with Playwright (system Chrome).
-usage: python scripts/record_demo.py A|B|C   (state persists in ONE_DB between segments)"""
+usage: python scripts/record_demo.py A|B|D|C|E   (state persists in ONE_DB between segments)"""
 import os, sys, time, threading, shutil
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import uvicorn
@@ -50,6 +50,14 @@ with sync_playwright() as p:
         pg.screenshot(path=f"{OUT}/shot_bids.png")
         for _ in range(3): pg.mouse.wheel(0, 300); pause(pg, 2.5)
         pg.screenshot(path=f"{OUT}/shot_bids2.png"); pause(pg, 2)
+    if seg == "E":   # the /console page: history, queue, report, audit, upload, schedules
+        pg.goto("http://localhost:8021/console"); pause(pg, 3)
+        pg.screenshot(path=f"{OUT}/shot_console.png")
+        pg.mouse.wheel(0, 420); pause(pg, 3)
+        pg.fill("#aq", "send_email"); pg.click("text=Search"); pause(pg, 3)
+        pg.mouse.wheel(0, 500); pause(pg, 3)
+        pg.fill("#sgoal", "Chase every submittal more than a week late and tell me what puts the schedule at risk."); pg.click("text=Add schedule"); pause(pg, 2.5)
+        pg.screenshot(path=f"{OUT}/shot_console2.png"); pause(pg, 2)
     ctx.close(); b.close()
 vids = [f for f in os.listdir(f"/tmp/vid{seg}") if f.endswith(".webm")]
 shutil.copy(f"/tmp/vid{seg}/{vids[0]}", f"{OUT}/seg{seg}.webm"); print("saved", seg)

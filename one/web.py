@@ -49,7 +49,7 @@ def answer(jid: str, body: dict = Body(...)):
 
 @app.post("/api/jobs/{jid}/resume")
 def resume(jid: str):
-    agent.resume(jid, True, note="Resume: continue where you left off, do not repeat completed actions."); return {"ok": True}
+    agent.resume(jid, True, note=agent.CONTINUE_NOTE); return {"ok": True}
 
 @app.get("/api/world")
 def world():

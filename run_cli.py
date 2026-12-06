@@ -8,7 +8,7 @@ match byte for byte."""
 import sys, json
 from one import agent, store
 
-NOTE = "Continue where you left off; do not repeat completed actions."
+NOTE = agent.CONTINUE_NOTE
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
