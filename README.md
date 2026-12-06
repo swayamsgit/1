@@ -73,7 +73,7 @@ ONE_PROVIDER=offline python run_cli.py "Chase every submittal more than a week l
 ONE_PROVIDER=offline uvicorn one.web:app --port 8000   # same, in the web console
 ```
 
-Offline mode replays only the model responses that have been recorded into `data/replay_cache.json`; a request with no recorded response raises a clear error. Coverage of the recorded demo jobs is still being extended, so a live provider is the reliable path for now. The cache was produced with `ONE_RECORD=1` against the live free tier.
+Offline mode replays the model responses recorded into `data/replay_cache.json`. Both demo jobs run to the end offline: the "chase every submittal more than a week late" job above (about 135 recorded model calls, 7 approval-gated emails, vendor replies over 7 simulated days, log updates, final report) and the document-review job. A request with no recorded response raises a clear error, so anything outside the recorded jobs needs a live provider. The cache was produced with `ONE_RECORD=1` against the live free tiers (Groq gpt-oss-120b and Gemini flash-lite, mixed; the cache key ignores the provider).
 
 - Speed (Gemini free tier): the chase-late-submittals job reaches its approval step in about 7 to 10 s and the full cycle (approve, wait 7 simulated days, update the log, final report) in about 25 s. A single specialist call takes 4 to 5 s.
 - Rate limits: retries with backoff on 429/5xx.

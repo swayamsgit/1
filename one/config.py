@@ -14,5 +14,5 @@ if not API_KEY and os.environ.get("GEMINI_API_KEY_FILE"):
     API_KEY = Path(os.environ["GEMINI_API_KEY_FILE"]).read_text().strip()
 
 CONFIDENCE_THRESHOLD = 0.6   # below this a finding is handed to a human
-MAX_STEPS = int(os.environ.get("ONE_MAX_STEPS", "40"))
+MAX_STEPS = int(os.environ.get("ONE_MAX_STEPS", "90"))
 CHAOS = os.environ.get("ONE_CHAOS", "0") == "1"  # inject a flaky send_email for the demo

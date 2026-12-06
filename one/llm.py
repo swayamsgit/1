@@ -66,6 +66,10 @@ def _post_gemini(model, body, timeout=90):
     if not config.API_KEY:
         raise LLMError("No GEMINI_API_KEY set (free key: https://aistudio.google.com/apikey)")
     last = None
+    import copy; body = copy.deepcopy(body)
+    for c in body.get("contents", []):
+        for pt in c.get("parts", []):
+            if "functionCall" in pt and "thoughtSignature" not in pt: pt["thoughtSignature"] = "skip_thought_signature_validator"
     for attempt in range(6):
         t0 = time.time()
         try:
