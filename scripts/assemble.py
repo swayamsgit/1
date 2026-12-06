@@ -12,7 +12,7 @@ card("intro", "1", ["A construction job agent", "Kaya AI Grand Challenge  |  Tra
 card("outro", "1", ["Gated actions. Full audit log. Sources and confidence on every answer.", "MCP server  |  Free tier  |  $0 per run"])
 def dur(f): return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).decode())
 parts = []
-for name, kind in [("intro", "img"), ("A", "vid"), ("B", "vid"), ("D", "vid"), ("C", "vid"), ("outro", "img")]:
+for name, kind in [("intro", "img"), ("A", "vid"), ("B", "vid"), ("D", "vid"), ("E", "vid"), ("outro", "img")]:
     a = f"{D}/audio/{name}.wav"; ad = dur(a); out = f"{D}/p_{name}.mp4"
     if kind == "img":
         cmd = ["ffmpeg", "-y", "-loop", "1", "-i", f"{D}/{name}.png", "-i", a, "-t", str(ad + 1.2)]
