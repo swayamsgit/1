@@ -113,3 +113,15 @@ Planted traps the agent has to handle: a late submittal on the critical path, a 
 
 ## License
 MIT
+
+## Console extras (`/console`)
+
+Beyond the job view, the web console has a second page for running 1 day to day:
+
+- **Approval queue**: every pending email in one place, edit subject and body before approving, approve all.
+- **Job history**: past jobs with status, steps, emails sent and pending, and a one-click Markdown report per job (`/api/jobs/<id>/report.md`).
+- **Your project data**: upload your own submittal log CSV (columns `id, package, title, vendor_id, due_date, status`); the demo copy is kept and "Reset to demo" restores it.
+- **Scheduled runs and digest**: run a goal every N minutes, and send a digest of recent jobs and pending approvals to Telegram (`POST /api/digest`).
+- **Audit log**: search and filter the append-only audit trail (`/api/audit?q=&kind=`).
+
+All of it is plain code over the same SQLite store and works with every provider, including offline. Tests: `python -m pytest tests/test_extras.py`.
