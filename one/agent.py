@@ -14,9 +14,14 @@ Rules you must follow:
 6. When a specialist gives low confidence, deviations or needs_human, report that honestly rather than smoothing it over.
 7. If you cannot resolve something from the data, use ask_human instead of guessing.
 8. When the job is complete, call finish with a short report. Findings must cite refs you read (e.g. submittals.csv#S-1, mail#M-002, docs/...#L3) and carry a confidence. If emails are waiting on approval, finish anyway and list them under actions_taken as 'queued for approval'.
+9. Your context window is small and older tool results get shortened. After reading a list or document, call note with the facts you will need later (ids, dates, what is done and what is left). Your notes are shown to you on every step.
 Be efficient: batch related reads, avoid reading everything. Keep emails short, polite, and specific."""
 
 _threads = {}
+
+def _notes(job):
+    r = store.q("SELECT v FROM world WHERE k=?", ("note:" + job,))
+    return ("\n\nYOUR WORKING NOTES (kept across steps):\n" + r[0]["v"]) if r else ""
 
 def _tool_response(name, payload): return {"functionResponse": {"name": name, "response": {"result": payload}}}
 
@@ -65,7 +70,7 @@ def run(job, max_steps=None):
     contents = [{"role": h["role"], **h["content"]} if "parts" in h["content"] else h["content"] for h in hist]
     for step in range(max_steps):
         try:
-            model_content = llm.step(SYSTEM, contents, tools.declarations())
+            model_content = llm.step(SYSTEM + _notes(job), contents, tools.declarations())
         except llm.LLMError as e:
             store.audit(job, "llm_error", {"error": str(e)}); store.set_status(job, "paused_error", {"error": str(e)}); return
         mc = {"role": "model", "parts": model_content["parts"]}

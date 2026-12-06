@@ -1,6 +1,6 @@
 """Tool registry for the 1 agent. Every tool returns JSON with `sources` (file#row / doc#line / mail#id).
 Tools marked irreversible never execute directly: they are queued for human approval."""
-import json, uuid
+import json, uuid, hashlib
 from datetime import date, timedelta
 from . import store, world, specialists, config
 from .config import DATA
@@ -110,7 +110,7 @@ def draft_email(job, to, subject, body, related_submittals=""):
     key = store.action_key("draft_email", {"to": to, "subject": subject, "body": body})
     prior = store.done_action(key)
     if prior: return {**prior, "note": "identical draft already exists, reusing it"}
-    did = "D-" + uuid.uuid4().hex[:6]
+    did = "D-" + key[:6]   # deterministic so a recorded run replays byte for byte
     store.x("INSERT INTO mail VALUES(?,?,?,?,?,?,?,?,?)", (did, "draft", store.today().isoformat(), "me@harbor-gc.example", to, subject, body, related_submittals, "draft"))
     res = _ok(draft_id=did, to=to, subject=subject, sources=[f"mail#{did}"])
     store.record_action(key, job, "draft_email", res); return res
@@ -149,7 +149,7 @@ def _schedule_reply(m):
         promised = when + timedelta(days=10 if b["behaviour"] == "responsive" else 21)
         body = tpl[b["behaviour"]].format(sid=sid, date=promised.isoformat(), vendor=v["name"])
         store.x("INSERT OR IGNORE INTO mail VALUES(?,?,?,?,?,?,?,?,?)",
-                (f"M-R{uuid.uuid4().hex[:5]}", "inbox", when.isoformat(), v["email"], "me@harbor-gc.example", f"Re: {m['subject']}", body, sid, "scheduled"))
+                (f"M-R{hashlib.sha1((m['id'] + sid).encode()).hexdigest()[:5]}", "inbox", when.isoformat(), v["email"], "me@harbor-gc.example", f"Re: {m['subject']}", body, sid, "scheduled"))
 
 @tool("update_submittal", "Update the submittal log. Allowed fields: expected_resubmit (YYYY-MM-DD), status, notes. You MUST cite evidence_ref, a source you already read in this job (e.g. mail#M-R1a2b3). Reversible and logged.",
       {"id": S("submittal id"), "field": S("expected_resubmit | status | notes"), "value": S("new value"), "evidence_ref": S("a source ref you have seen, e.g. mail#M-002")},
@@ -195,3 +195,13 @@ def finish(job, summary, findings, actions_taken=None, needs_human=None):
     return {"__finish": {"summary": summary, "findings": clean, "actions_taken": actions_taken or [], "needs_human": flagged}}
 
 def declarations(): return [t["decl"] for t in REGISTRY.values()]
+
+
+@tool("note", "Save short working notes (ids, dates, decisions, what is done) that stay in front of you on every later step. Older tool results are shortened to fit small context windows, so note what you will need.", {"text": S("short note, under 600 characters")}, ["text"])
+def note(job, text):
+    k = "note:" + job
+    cur = store.q("SELECT v FROM world WHERE k=?", (k,)); old = cur[0]["v"] if cur else ""
+    new = (old + "\n- " + str(text)[:600]).strip()
+    if len(new) > 3000: new = new[-3000:]
+    store.x("INSERT OR REPLACE INTO world VALUES(?,?)", (k, new))
+    return _ok(saved=True, notes_chars=len(new))

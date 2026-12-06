@@ -14,7 +14,7 @@ Recording: ONE_RECORD=1 appends every live response to the replay cache (data/re
 keyed by a hash of the exact request body. Offline mode replays by the same key, so the recorded
 demo jobs run end to end with zero external calls.
 """
-import hashlib, json, os, time, requests
+import re, hashlib, json, os, time, requests
 from pathlib import Path
 from . import config
 
@@ -118,6 +118,25 @@ def _to_messages(body):
         if tools: msgs.extend(tools)
         if calls: msgs.append({"role": "assistant", "content": "\n".join(texts) or None, "tool_calls": calls})
         elif texts or not calls: msgs.append({"role": role, "content": "\n".join(texts)})
+    # Small context windows: keep the system prompt, the job message and only the most recent turns.
+    # The agent's own notes (see the note tool) carry what older turns established.
+    keepn = int(os.environ.get("ONE_KEEP_MSGS", "0"))
+    if keepn and len(msgs) > keepn + 2:
+        head = msgs[:2]; tail = msgs[-keepn:]
+        while tail and tail[0]["role"] == "tool": tail = tail[1:]
+        msgs = head + [{"role": "user", "content": "(older steps omitted; see your working notes)"}] + tail
+    # Free tiers cap tokens per minute (Groq: about 7-8k). Keep the newest tool results whole and
+    # shorten older ones; the agent keeps its own log of everything it read. Does not touch the cache key.
+    keep = int(os.environ.get("ONE_KEEP_TOOL_RESULTS", "3")); cap = int(os.environ.get("ONE_OLD_RESULT_CHARS", "500"))
+    idx = [i for i, m in enumerate(msgs) if m["role"] == "tool"]
+    for i in idx[:-keep] if keep else idx:
+        if len(msgs[i]["content"]) > cap: msgs[i]["content"] = msgs[i]["content"][:cap] + " ...[older result shortened]"
+    # Hard cap for a single request (Groq rejects anything over its per-minute token limit outright).
+    budget = int(os.environ.get("ONE_MAX_CTX_CHARS", "11000"))
+    while sum(len(m.get("content") or "") + len(json.dumps(m.get("tool_calls") or "")) for m in msgs) > budget:
+        big = max((m for m in msgs if m["role"] == "tool"), key=lambda m: len(m["content"]), default=None)
+        if big is None or len(big["content"]) < 150: break
+        big["content"] = big["content"][: len(big["content"]) // 2] + " ...[shortened to fit the model's token limit]"
     return msgs
 
 def _to_tools(body):
@@ -144,7 +163,7 @@ def _post_openai(prov, body, timeout=120):
     if tools: payload["tools"] = tools; payload["tool_choice"] = "required" if (body.get("toolConfig") or {}).get("functionCallingConfig", {}).get("mode") == "ANY" else "auto"
     headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
     last = None
-    for attempt in range(6):
+    for attempt in range(14):
         t0 = time.time()
         try:
             r = requests.post(base + "/chat/completions", json=payload, headers=headers, timeout=timeout)
@@ -156,8 +175,11 @@ def _post_openai(prov, body, timeout=120):
             u = j["usageMetadata"]; USAGE["prompt_tokens"] += u["promptTokenCount"]; USAGE["output_tokens"] += u["candidatesTokenCount"]
             return j
         last = f"{r.status_code}: {r.text[:300]}"
+        if r.status_code == 400 and "tool_use_failed" in r.text and attempt < 5:
+            payload["temperature"] = min(1.0, payload["temperature"] + 0.2); continue   # model wrote prose instead of a call: ask again
         if r.status_code in (429, 500, 502, 503, 504):
-            time.sleep(min(30, 3 * (attempt + 1) ** 1.5)); continue
+            m = re.search(r"try again in ([0-9.]+)s", r.text)
+            time.sleep(min(60, float(m.group(1)) + 1) if m else min(30, 3 * (attempt + 1) ** 1.5)); continue
         break
     raise LLMError(f"{prov}: {last or 'unknown LLM error'}")
 
@@ -166,6 +188,7 @@ def _post_openai(prov, body, timeout=120):
 def call(body):
     prov = provider()
     if prov == "offline": return _replay(body)
+    if os.environ.get("ONE_RECORD") == "1" and _key(body) in _load_cache(): return _load_cache()[_key(body)]  # resume recording without re-spending calls
     if prov == "gemini":
         try:
             j = _post_gemini(config.MODEL, body)
