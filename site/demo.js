@@ -48,7 +48,7 @@ function run(){
  SCRIPT.forEach(ev=>later(()=>step(ev),ev[0]));
 }
 function step(ev){
- const[k,a,b,c,d]=ev;
+ const[,k,a,b,c,d]=ev;
  if(k==="pl"){pl(a,"on")}
  else if(k==="st")setStage(a,b==="Awaiting approval"?"hold":b==="Complete"?"done":"")
  else if(k==="lg")log(a,b,c,d)
