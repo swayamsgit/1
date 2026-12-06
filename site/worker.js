@@ -6,7 +6,7 @@
  *   3. Set ALLOWED_ORIGIN below to the site's origin.
  *   4. Put the worker URL in chat.js as WORKER_URL and redeploy the site.
  *
- * Limits: Groq free tier (Llama 3.1 8B Instant class) is roughly 14k requests/day;
+ * Limits: Groq free tier (gpt-oss-20b) is generous for a demo;
  * this worker adds a best-effort 20 messages/day cap per IP (in-memory, resets on
  * isolate recycle, honest enough for a demo). Past either cap the site's chat
  * falls back to its scripted answers.
@@ -52,7 +52,7 @@ export default {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.GROQ_API_KEY },
       body: JSON.stringify({
-        model: "llama-3.1-8b-instant",
+        model: "openai/gpt-oss-20b",
         max_tokens: 220,
         temperature: 0.4,
         messages: [

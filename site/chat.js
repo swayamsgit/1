@@ -1,6 +1,6 @@
 /* Try 1 chat widget. Live mode: set WORKER_URL to the Cloudflare worker endpoint. */
 (()=>{
-const WORKER_URL=""; // e.g. "https://try-1.<account>.workers.dev/chat"
+const WORKER_URL="https://try-1.swayamsdeep444.workers.dev/";
 const $=id=>document.getElementById(id);
 const fab=$("chatfab"),chat=$("chat"),cmsgs=$("cmsgs"),cin=$("cin"),csend=$("csend"),
 cchips=$("cchips"),cctx=$("cctx"),cfoot=$("cfoot"),cclose=$("cclose");
