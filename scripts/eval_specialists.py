@@ -27,6 +27,22 @@ def main():
             rows.append((sid, key, exp, got, "ok" if good else "WRONG", r.get("needs_human")))
         print(sid, "needs_human:", r.get("needs_human"), "dropped:", r.get("dropped_unverified"), "confidence:", r.get("confidence"))
     for row in rows: print(*row, sep=" | ")
+    bl = json.load(open(ROOT / "tests" / "eval" / "bids_labels.json"))
+    r = specialists.level_bids(bl["keyword"]); bok = btot = bad_price = 0
+    print("\nbid leveling: needs_human:", r.get("needs_human"), "dropped:", r.get("dropped_unverified"))
+    for b in r.get("bidders", []):
+        key = next((k for k in bl["bidders"] if k in (b.get("name") or "").lower()), None)
+        if not key: print("unmatched bidder", b.get("name")); continue
+        want = bl["bidders"][key]; checks = {}
+        checks["price"] = b.get("base_price_usd") == want["price"] or (b.get("base_price_usd") is None)   # null is safe, a wrong number is not
+        if want["price"] is not None and b.get("base_price_usd") is None: checks["price"] = False
+        if b.get("base_price_usd") not in (None, want["price"]): bad_price += 1
+        checks["weeks"] = b.get("delivery_weeks") == want["weeks"]
+        text = " ".join(list(map(str, b.get("exclusions", []))) + list(map(str, b.get("scope", {}).keys())) + [k for k, v in b.get("scope", {}).items() if v == "excluded"]).lower()
+        checks["exclusions"] = bool(all(w in text for w in want["exclusions"]) and (want["exclusions"] or not b.get("exclusions")))
+        for k, v in checks.items(): btot += 1; bok += bool(v)
+        print(key, checks, "price:", b.get("base_price_usd"))
+    print(f"bid leveling checks: {bok}/{btot}; wrong prices stated: {bad_price}")
     print(f"\nrequirement-level accuracy: {ok}/{tot}; real problems wrongly called compliant: {unsafe}")
 
 if __name__ == "__main__": main()

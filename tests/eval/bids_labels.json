@@ -1,0 +1,4 @@
+{"keyword": "pump",
+ "bidders": {"aqualine": {"price": 412500, "weeks": 14, "exclusions": ["start-up", "anchor"]},
+             "cordell": {"price": 398000, "weeks": 20, "exclusions": ["jockey", "freight", "permit"]},
+             "dunmore": {"price": null, "weeks": 16, "exclusions": []}}}
