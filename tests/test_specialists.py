@@ -76,3 +76,7 @@ def test_extra_tools_are_off_by_default_so_the_replay_cache_stays_valid():
     out = subprocess.run([sys.executable, "-c", "from one import tools; print(sorted(k for k in ('link_records','forecast_delivery') if k in tools.REGISTRY))"],
                          cwd=str(ROOT), env=dict(os.environ, ONE_EXTRA_TOOLS="1"), capture_output=True, text=True).stdout
     assert "link_records" in out and "forecast_delivery" in out
+
+def test_abbreviations_match_and_glossary_does_not_force_a_link():
+    assert "medium" in linking.tokens("MV xfmr") and "air" in linking.tokens("Rooftop AHU")
+    assert linking._score(linking.tokens("Cooling Plant"), linking.tokens("Install chillers")) < 0.6

@@ -9,6 +9,13 @@ from . import world
 STOP = {"install", "installation", "pull", "and", "the", "of", "for", "a", "an", "to", "unit", "units", "system", "systems",
         "package", "synthetic", "co", "inc", "ltd", "llc", "company", "supply", "lineup", "static"}
 
+# Common construction abbreviations, expanded on BOTH sides before matching. A general glossary, not project data:
+# extend it for your trade. Every token a match relied on is a plain word from the project's own files.
+ABBR = {"mv": "medium voltage", "lv": "low voltage", "hv": "high voltage", "ahu": "air handling unit", "rtu": "rooftop unit",
+        "ats": "automatic transfer switch", "vfd": "variable frequency drive", "mcc": "motor control center",
+        "pdu": "power distribution unit", "gen": "generator", "xfmr": "transformer", "sw": "switch", "swgr": "switchgear",
+        "fp": "fire pump", "elev": "elevator", "hvac": "heating ventilation air conditioning", "fcu": "fan coil unit"}
+
 def _stem(w):
     for suf in ("ies", "es", "s"):
         if w.endswith(suf) and len(w) > len(suf) + 2: return w[: -len(suf)] + ("y" if suf == "ies" else "")
@@ -16,7 +23,10 @@ def _stem(w):
 
 def tokens(text):
     out = set()
+    words = []
     for w in re.findall(r"[a-z0-9]+", (text or "").lower()):
+        words += ABBR.get(w, w).split()
+    for w in words:
         if w in STOP or len(w) < 2: continue
         out.add(_stem(w))
         m = re.match(r"(\d+)([a-z]+)$", w)          # 480v -> 480 and v
