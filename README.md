@@ -29,6 +29,14 @@ Kaya AI Grand Challenge, Track 01 (Amber General Intelligence), challenge 1.1 "A
 | Trustworthiness | `sources`, `confidence`, `needs_human` on every specialist result (`one/schema.py`); unverifiable items dropped and counted; low-confidence items handed to a human; nothing sent without approval. | Confidence scores come from the model plus code checks, and are not calibrated against labelled data. |
 | Build quality | One-command offline run, `scripts/run_tests.sh` (offline, no key), MCP tested over the real protocol, cost $0 on free tiers, measured run time (see Providers and cost). | Tests cover the core rules, not every path. Live-model behavior varies between runs. |
 
+## Judges: try it in 5 minutes
+
+```bash
+git clone https://github.com/swayamsgit/1 && cd 1
+bash scripts/demo.sh        # venv, install, offline tests, the recorded job end to end, then the web console on :8000
+```
+No key, no account, no network needed after the install. In the console at http://localhost:8000: pick **Chase late submittals**, press **Run job**, read the drafted emails, press **Approve** (nothing is sent until you do), and watch the replies and the final report arrive. `/console` has the approval queue, job history with reports, forecast ranges, site intake and the audit log. With a free Groq or Gemini key set, the same console runs a live model on new jobs. A Dockerfile is included (`docker build -t one . && docker run -p 8000:8000 one`); it was written but **not built or run in my environment, which has no Docker**, so treat it as untested. Python 3.10 or newer.
+
 ## Quick start
 
 ```bash

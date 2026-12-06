@@ -17,6 +17,7 @@ ABBR = {"mv": "medium voltage", "lv": "low voltage", "hv": "high voltage", "ahu"
         "fp": "fire pump", "elev": "elevator", "hvac": "heating ventilation air conditioning", "fcu": "fan coil unit"}
 
 def _stem(w):
+    if w.endswith("ing") and len(w) > 5: w = w[:-3]
     for suf in ("ies", "es", "s"):
         if w.endswith(suf) and len(w) > len(suf) + 2: return w[: -len(suf)] + ("y" if suf == "ies" else "")
     return w
@@ -48,7 +49,7 @@ def link_packages(threshold=0.6):
         po_cands = sorted(((_score(pt, tokens(p["package"] + " " + p["description"])) if p["package"] != pkg else 1.0, p) for p in pos), key=lambda x: -x[0])
         po = po_cands[0][1] if po_cands and po_cands[0][0] >= threshold else None
         pt2 = pt | (tokens(po["description"]) if po else set())
-        ac = sorted(((_score(pt2, tokens(a["name"])), a) for a in acts), key=lambda x: -x[0])
+        ac = sorted(((max(_score(pt, tokens(a["name"])), _score(pt2, tokens(a["name"]))), a) for a in acts), key=lambda x: -x[0])   # package name alone, or with the PO description; a long description must not dilute a clear match
         best, second = ac[0], (ac[1] if len(ac) > 1 else (0, None))
         conf = round(min(best[0], 1.0) * (1.0 if best[0] - second[0] >= 0.15 else 0.7), 2)
         ok = po is not None and conf >= threshold

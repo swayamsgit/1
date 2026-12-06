@@ -1,0 +1,5 @@
+id,package,spec_section,title,vendor_id,due_date,submitted_date,status,expected_resubmit,notes
+W-1,Dock Levelers,41 22 13,Leveler product data,W1,2027-03-19,2027-03-22,Under review,,
+W-2,Racking Systems,10 56 13,Racking shop drawings and calcs,W2,2027-03-26,,Not submitted,,
+W-3,Sprinkler Risers,21 13 13,Riser hydraulic calcs,W3,2027-03-26,2027-03-25,Revise and resubmit,2027-04-12,
+W-4,Coil Doors,08 33 23,Door product data,W4,2027-03-30,2027-03-30,Submitted,,

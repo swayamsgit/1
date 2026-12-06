@@ -102,3 +102,17 @@ def test_ingest_reads_a_foreign_export_and_reports_what_it_assumed():
     assert {x["reason"] for x in r["rejected"]} == {"duplicate id H-9", "no due date"}
     w = " | ".join(r["warnings"]); assert "Unknown Mech Ltd" in w and "Weird Status" in w and "month/day/year" not in w
     assert "error" in ingest.normalize("foo,bar\n1,2\n") and "could not find columns" in ingest.normalize("foo,bar\n1,2\n")["error"]
+
+def test_third_project_warehouse_in_a_subprocess():
+    """A third made-up project (warehouse). Run in a subprocess because ONE_DATA is read at import time."""
+    import subprocess
+    code = ("import sys, json; sys.path.insert(0, '.')\n"
+            "from datetime import date\nfrom one import store, linking, forecast, schema\nstore.reset(True)\n"
+            "l = {x['package']: x for x in linking.link_packages()['links']}\n"
+            "f = forecast.forecast_delivery(date(2027, 4, 1))\n"
+            "print(json.dumps({'a': {k: (v['activity_id'], v['needs_human']) for k, v in l.items()}, 'env': schema.validate(f), 'n': len(f['ranked']), 'h': [x['submittal_id'] for x in f['handed_to_human']]}))")
+    env = dict(os.environ, ONE_DATA=str(ROOT / "tests" / "fixtures" / "warehouse"), ONE_DB=d + "/w.db", ONE_LOG=d + "/w.jsonl")
+    out = json.loads(subprocess.run([sys.executable, "-c", code], cwd=str(ROOT), env=env, capture_output=True, text=True, check=True).stdout)
+    assert out["a"]["Dock Levelers"] == ["C40", False] and out["a"]["Racking Systems"] == ["C50", False] and out["a"]["Coil Doors"] == ["C30", False]
+    assert out["a"]["Sprinkler Risers"][1] is True          # ambiguous: shares one word with the activity, so a human decides
+    assert out["env"] == [] and out["n"] == 3 and out["h"] == ["W-3"]

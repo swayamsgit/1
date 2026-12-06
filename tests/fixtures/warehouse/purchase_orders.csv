@@ -1,0 +1,5 @@
+po_id,package,vendor_id,description,po_date,lead_time_weeks,promised_delivery,need_by,status,amount_usd_synthetic
+WP-1,Dock Levelers,W1,"Hydraulic dock levelers 35k lb, 12 units",2027-03-01,12,2027-05-24,2027-06-15,Awaiting approved submittal,310000
+WP-2,Racking Systems,W2,"Selective pallet racking, 4 aisles",2027-03-01,18,2027-07-05,2027-08-02,Awaiting approved submittal,780000
+WP-3,Sprinkler Risers,W3,ESFR sprinkler risers and valves,2027-03-05,10,2027-05-14,2027-05-28,Awaiting approved submittal,145000
+WP-4,Coil Doors,W4,"Insulated overhead coil doors, 12 units",2027-03-05,14,2027-06-11,2027-06-30,Awaiting approved submittal,220000

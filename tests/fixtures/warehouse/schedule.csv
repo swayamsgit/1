@@ -1,0 +1,6 @@
+activity_id,name,start,finish,predecessors
+C10,Tilt-up walls and roof,2027-03-15,2027-05-14,
+C20,Sprinkler rough-in,2027-05-31,2027-06-25,C10
+C30,Hang overhead coil doors,2027-07-01,2027-07-16,C10
+C40,Set dock levelers,2027-06-16,2027-06-30,C10
+C50,Rack erection,2027-08-03,2027-09-30,"C20,C40"
