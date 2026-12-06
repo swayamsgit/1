@@ -26,14 +26,15 @@ def notes(s, t): s.notes_slide.notes_text_frame.text = t
 
 s = slide("1", "Kaya AI Grand Challenge  |  Track 01  |  1.1 Amber Computer")
 s.shapes[-1].text_frame.paragraphs[0].runs[0].font.size = Pt(80)
-tb(s, "A construction job agent. Hand it a job in plain English. It plans, uses real tools, asks before anything it cannot undo, and shows its work.", 0.7, 2.6, 9.5, 1.6, 26, TXT)
+tb(s, "A contextually aware AGI for construction jobs. Hand it a job in plain English. It plans, uses real tools, asks before anything it cannot undo, and shows its work.", 0.7, 2.6, 9.5, 1.6, 26, TXT)
+tb(s, "One entry, three challenges: it runs any job end to end (1.1) by breaking goals down and conducting specialist agents (1.2), over days, surviving restarts, never repeating itself (1.3).", 0.7, 4.2, 11.5, 1.0, 20, GOLD, True)
 tb(s, ["Team: [team name]", "[Member 1, college]   [Member 2, college]   [Member 3, college]", "Division: Students"], 0.7, 5.3, 11, 1.4, 16, MUT)
 
 s = slide("Project work is a chain of small steps", "The problem")
 box(s, 0.7, 2.1, 3.9, 3.2, "Today", ["'Sort out the late submittals' means:", "open the log, find the late ones, check the schedule, email each vendor, wait, update the log, report.", "A person does every step."])
 box(s, 4.7, 2.1, 3.9, 3.2, "Why chatbots fail here", ["They answer. They do not act, wait for days, or remember what they did.", "One duplicate email or invented date costs trust with a vendor or the owner."])
 box(s, 8.7, 2.1, 3.9, 3.2, "What a PM needs", ["An agent that takes the job, asks before anything irreversible, keeps its own record, and can show where every number came from."])
-tb(s, "1 is built for that, in the Amber Computer shape: any job, end to end.", 0.7, 5.8, 11.5, 0.8, 20, GOLD, True)
+tb(s, "1 is built for that: a contextually aware agent in the Amber Computer shape. Any job, end to end.", 0.7, 5.8, 11.5, 0.8, 20, GOLD, True)
 
 s = slide("One job in, a finished job out", "What 1 does")
 for i, (t, b) in enumerate([("1  Job", "Plain English, no template."), ("2  Plan", "The model plans its own steps and picks tools."), ("3  Act", "Reads the log, schedule, POs, inbox and documents. Calls specialists."), ("4  Ask", "Irreversible actions wait for a human yes."), ("5  Report", "Findings with sources and confidence. Unsure items go to a human.")]):

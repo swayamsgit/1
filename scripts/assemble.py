@@ -25,5 +25,5 @@ for name, kind in [("intro", "img"), ("A", "vid"), ("B", "vid"), ("D", "vid"), (
     if kind == "img": cmd.remove("-shortest")
     subprocess.run(cmd, check=True, capture_output=True); parts.append(out)
 open(f"{D}/list.txt", "w").write("\n".join(f"file '{p}'" for p in parts))
-subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", f"{D}/list.txt", "-c", "copy", f"{D}/one_demo.mp4"], check=True, capture_output=True)
-print("duration", dur(f"{D}/one_demo.mp4"))
+subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", f"{D}/list.txt", "-c", "copy", f"{D}/1_demo.mp4"], check=True, capture_output=True)
+print("duration", dur(f"{D}/1_demo.mp4"))

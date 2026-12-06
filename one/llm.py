@@ -1,21 +1,75 @@
-"""Thin Gemini REST client (free tier). Function calling for the agent loop, JSON mode for specialists.
-Models are named in the README; cost per run is $0 on the free tier."""
-import json, time, requests
+"""Multi-provider LLM client. All providers are free tier.
+
+Providers (ONE_PROVIDER, default: auto):
+  offline    replay recorded model responses, no key, no network (for judges)
+  groq       Groq cloud (default live). GROQ_API_KEY, model ONE_GROQ_MODEL (llama-3.3-70b-versatile)
+  gemini     Gemini free tier. GEMINI_API_KEY, models ONE_MODEL / ONE_FALLBACK_MODEL
+  openrouter OpenRouter free models. OPENROUTER_API_KEY, model ONE_OPENROUTER_MODEL
+  ollama     fully local, no key. ONE_OLLAMA_HOST (default http://localhost:11434), ONE_OLLAMA_MODEL
+
+Auto order: offline if ONE_OFFLINE=1, else groq if GROQ_API_KEY, else gemini if GEMINI_API_KEY*,
+else openrouter if OPENROUTER_API_KEY, else ollama.
+
+Recording: ONE_RECORD=1 appends every live response to the replay cache (data/replay_cache.json),
+keyed by a hash of the exact request body. Offline mode replays by the same key, so the recorded
+demo jobs run end to end with zero external calls.
+"""
+import hashlib, json, os, time, requests
+from pathlib import Path
 from . import config
 
-URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 USAGE = {"calls": 0, "prompt_tokens": 0, "output_tokens": 0, "seconds": 0.0}
 
 class LLMError(RuntimeError): pass
 
-def _post(model, body, timeout=90):
+def provider():
+    p = (os.environ.get("ONE_PROVIDER") or "").strip().lower()
+    if p: return p
+    if os.environ.get("ONE_OFFLINE") == "1": return "offline"
+    if os.environ.get("GROQ_API_KEY"): return "groq"
+    if config.API_KEY: return "gemini"
+    if os.environ.get("OPENROUTER_API_KEY"): return "openrouter"
+    return "ollama"
+
+# ---------- replay cache ----------
+
+def _cache_path():
+    return Path(os.environ.get("ONE_REPLAY", config.ROOT / "data" / "replay_cache.json"))
+
+def _key(body):
+    return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+
+def _load_cache():
+    p = _cache_path()
+    if p.exists():
+        try: return json.loads(p.read_text())
+        except Exception: return {}
+    return {}
+
+def _replay(body):
+    cache = _load_cache()
+    k = _key(body)
+    if k in cache: return cache[k]
+    raise LLMError("offline replay: no recorded response for this request. "
+                   "Offline mode covers the recorded demo jobs only (see README); "
+                   "run a live provider for anything else.")
+
+def _record(body, j):
+    if os.environ.get("ONE_RECORD") != "1": return
+    p = _cache_path(); cache = _load_cache(); cache[_key(body)] = j
+    p.write_text(json.dumps(cache))
+
+# ---------- gemini ----------
+
+def _post_gemini(model, body, timeout=90):
     if not config.API_KEY:
         raise LLMError("No GEMINI_API_KEY set (free key: https://aistudio.google.com/apikey)")
     last = None
     for attempt in range(6):
         t0 = time.time()
         try:
-            r = requests.post(URL.format(model=model), json=body, timeout=timeout,
+            r = requests.post(GEMINI_URL.format(model=model), json=body, timeout=timeout,
                               headers={"x-goog-api-key": config.API_KEY, "Content-Type": "application/json"})
         except requests.RequestException as e:
             last = str(e); time.sleep(2 + attempt * 2); continue
@@ -31,13 +85,98 @@ def _post(model, body, timeout=90):
         break
     raise LLMError(last or "unknown LLM error")
 
+# ---------- openai-compatible (groq, openrouter, ollama) ----------
+
+def _oa_settings(prov):
+    if prov == "groq":
+        return ("https://api.groq.com/openai/v1", os.environ.get("GROQ_API_KEY", ""),
+                os.environ.get("ONE_GROQ_MODEL", "llama-3.3-70b-versatile"))
+    if prov == "openrouter":
+        return ("https://openrouter.ai/api/v1", os.environ.get("OPENROUTER_API_KEY", ""),
+                os.environ.get("ONE_OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"))
+    return (os.environ.get("ONE_OLLAMA_HOST", "http://localhost:11434") + "/v1", "ollama",
+            os.environ.get("ONE_OLLAMA_MODEL", "llama3.1"))
+
+def _to_messages(body):
+    msgs = []
+    si = (body.get("systemInstruction") or {}).get("parts") or []
+    systext = "".join(p.get("text", "") for p in si)
+    if systext: msgs.append({"role": "system", "content": systext})
+    for c in body.get("contents", []):
+        role = "assistant" if c.get("role") == "model" else "user"
+        texts, calls, tools = [], [], []
+        for p in c.get("parts", []):
+            if "text" in p: texts.append(p["text"])
+            elif "functionCall" in p:
+                fc = p["functionCall"]
+                calls.append({"id": fc["name"], "type": "function",
+                              "function": {"name": fc["name"], "arguments": json.dumps(fc.get("args", {}))}})
+            elif "functionResponse" in p:
+                fr = p["functionResponse"]
+                tools.append({"role": "tool", "tool_call_id": fr["name"],
+                              "content": json.dumps(fr.get("response", {}))})
+        if tools: msgs.extend(tools)
+        if calls: msgs.append({"role": "assistant", "content": "\n".join(texts) or None, "tool_calls": calls})
+        elif texts or not calls: msgs.append({"role": role, "content": "\n".join(texts)})
+    return msgs
+
+def _to_tools(body):
+    decls = (body.get("tools") or [{}])[0].get("functionDeclarations") or []
+    return [{"type": "function", "function": {"name": d["name"], "description": d.get("description", ""),
+            "parameters": d.get("parameters", {"type": "object", "properties": {}})}} for d in decls]
+
+def _from_openai(j):
+    m = j["choices"][0]["message"]
+    parts = []
+    if m.get("content"): parts.append({"text": m["content"]})
+    for tc in m.get("tool_calls") or []:
+        try: args = json.loads(tc["function"].get("arguments") or "{}")
+        except Exception: args = {}
+        parts.append({"functionCall": {"name": tc["function"]["name"], "args": args}})
+    return {"candidates": [{"content": {"role": "model", "parts": parts}}],
+            "usageMetadata": {"promptTokenCount": (j.get("usage") or {}).get("prompt_tokens", 0),
+                              "candidatesTokenCount": (j.get("usage") or {}).get("completion_tokens", 0)}}
+
+def _post_openai(prov, body, timeout=120):
+    base, key, model = _oa_settings(prov)
+    payload = {"model": model, "messages": _to_messages(body), "temperature": (body.get("generationConfig") or {}).get("temperature", 0.2)}
+    tools = _to_tools(body)
+    if tools: payload["tools"] = tools; payload["tool_choice"] = "required" if (body.get("toolConfig") or {}).get("functionCallingConfig", {}).get("mode") == "ANY" else "auto"
+    headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
+    last = None
+    for attempt in range(6):
+        t0 = time.time()
+        try:
+            r = requests.post(base + "/chat/completions", json=payload, headers=headers, timeout=timeout)
+        except requests.RequestException as e:
+            last = str(e); time.sleep(2 + attempt * 2); continue
+        USAGE["seconds"] += time.time() - t0; USAGE["calls"] += 1
+        if r.status_code == 200:
+            j = _from_openai(r.json())
+            u = j["usageMetadata"]; USAGE["prompt_tokens"] += u["promptTokenCount"]; USAGE["output_tokens"] += u["candidatesTokenCount"]
+            return j
+        last = f"{r.status_code}: {r.text[:300]}"
+        if r.status_code in (429, 500, 502, 503, 504):
+            time.sleep(min(30, 3 * (attempt + 1) ** 1.5)); continue
+        break
+    raise LLMError(f"{prov}: {last or 'unknown LLM error'}")
+
+# ---------- entry points ----------
+
 def call(body):
-    try:
-        return _post(config.MODEL, body)
-    except LLMError:
-        if config.FALLBACK_MODEL and config.FALLBACK_MODEL != config.MODEL:
-            return _post(config.FALLBACK_MODEL, body)
-        raise
+    prov = provider()
+    if prov == "offline": return _replay(body)
+    if prov == "gemini":
+        try:
+            j = _post_gemini(config.MODEL, body)
+        except LLMError:
+            if config.FALLBACK_MODEL and config.FALLBACK_MODEL != config.MODEL:
+                j = _post_gemini(config.FALLBACK_MODEL, body)
+            else: raise
+    else:
+        j = _post_openai(prov, body)
+    _record(body, j)
+    return j
 
 def step(system, contents, tool_decls, temperature=0.2):
     """One agent turn. Returns the raw model content (parts kept verbatim incl. thought signatures)."""

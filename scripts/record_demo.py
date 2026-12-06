@@ -24,7 +24,7 @@ def pause(pg, s): pg.wait_for_timeout(int(s * 1000))
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     ctx = b.new_context(viewport={"width": 1440, "height": 810}, record_video_dir=f"/tmp/vid{seg}", record_video_size={"width": 1440, "height": 810})
-    pg = ctx.new_page(); pg.goto("http://localhost:8021"); pause(pg, 2.5)
+    pg = ctx.new_page(); pg.goto("http://localhost:8021"); pause(pg, 2.5); pg.mouse.move(720, 405)
     if seg == "A":
         pg.click("text=Chase late submittals"); pause(pg, 2.5)
         pg.click("text=Run job")

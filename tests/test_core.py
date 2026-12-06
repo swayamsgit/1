@@ -61,3 +61,30 @@ def test_state_survives_restart():
 if __name__ == "__main__":
     for n, f in list(globals().items()):
         if n.startswith("test_"): f(); print("ok", n)
+
+def test_offline_replay_and_openai_translation():
+    setup(); os.environ["ONE_RECORD"] = "1"
+    import one.llm as L
+    body = {"systemInstruction": {"parts": [{"text": "sys"}]},
+            "contents": [{"role": "user", "parts": [{"text": "hi"}]}], "generationConfig": {"temperature": 0.0}}
+    resp = {"candidates": [{"content": {"role": "model", "parts": [{"text": '{"ok": 1}'}]}}]}
+    # record into a temp cache, then replay offline
+    d = os.environ["ONE_DB"].rsplit("/", 1)[0]; os.environ["ONE_REPLAY"] = d + "/replay.json"
+    L._record(body, resp)
+    os.environ["ONE_PROVIDER"] = "offline"
+    assert L._replay(body) == resp
+    try: L._replay({"contents": []})
+    except L.LLMError: pass
+    else: assert False, "unknown request must raise in offline mode"
+    # openai translation round trip
+    msgs = L._to_messages({"systemInstruction": {"parts": [{"text": "S"}]},
+        "contents": [{"role": "user", "parts": [{"text": "u"}]},
+                     {"role": "model", "parts": [{"functionCall": {"name": "f", "args": {"a": 1}}}]},
+                     {"role": "user", "parts": [{"functionResponse": {"name": "f", "response": {"r": 2}}}]}]})
+    assert msgs[0]["role"] == "system" and msgs[1] == {"role": "user", "content": "u"}
+    assert msgs[2]["tool_calls"][0]["function"]["name"] == "f"
+    assert msgs[3] == {"role": "tool", "tool_call_id": "f", "content": '{"r": 2}'}
+    back = L._from_openai({"choices": [{"message": {"content": None, "tool_calls": [
+        {"id": "f", "type": "function", "function": {"name": "f", "arguments": '{"a": 1}'}}]}}], "usage": {}})
+    assert back["candidates"][0]["content"]["parts"][0]["functionCall"]["args"] == {"a": 1}
+    os.environ.pop("ONE_PROVIDER"); os.environ.pop("ONE_REPLAY")

@@ -54,11 +54,28 @@ mcp_server.py / web.py / run_cli.py   three ways in
 
 Specialists: **spec compliance** (supplier datasheet vs spec, complies/deviates/missing with verbatim quotes from both, coverage check that every spec line was addressed), **bid leveling** (common scope matrix, hidden exclusions, price only if it literally appears in the bid, no invented adders), **delivery risk** (deterministic ranking by schedule float).
 
-## Models, cost and speed
+## Providers and cost
 
-- Model: `gemini-3.5-flash-lite` (override with `ONE_MODEL`), fallback `gemini-3.5-flash`. Gemini API free tier.
-- Cost per run: **$0** on the free tier (a typical job is 6 to 15 model calls, roughly 30k to 80k input tokens).
-- Speed: the chase-late-submittals job reaches its approval step in about 7 to 10 s and the full cycle (approve, wait 7 simulated days, update the log, final report) in about 25 s. A single specialist call takes 4 to 5 s.
+| Mode | Env | Notes |
+|---|---|---|
+| **Offline replay** (no key, no network) | `ONE_PROVIDER=offline` | Replays the recorded responses for the demo jobs from `data/replay_cache.json`. Zero external calls: the console, approvals and the 7 day mailbox timeline all work. |
+| **Groq** (default live) | `GROQ_API_KEY` | Free tier. Model `llama-3.3-70b-versatile` (`ONE_GROQ_MODEL`). |
+| **Gemini** (fallback) | `GEMINI_API_KEY` | Free tier. `gemini-3.5-flash-lite` (`ONE_MODEL`), fallback `gemini-3.5-flash`. |
+| **OpenRouter** | `OPENROUTER_API_KEY` | Free models: `meta-llama/llama-3.3-70b-instruct:free` (default), deepseek free variants (`ONE_OPENROUTER_MODEL`). |
+| **Ollama** (fully local, no key) | `ONE_OLLAMA_HOST`, `ONE_OLLAMA_MODEL` (default `llama3.1`) | OpenAI-compatible endpoint at `http://localhost:11434`. |
+
+Provider auto-select: `ONE_PROVIDER` wins; otherwise Groq if its key is set, then Gemini, then OpenRouter, then Ollama. Cost per run: **$0** on every provider above. A typical job is 6 to 15 model calls.
+
+### Run it offline (judges)
+
+```bash
+ONE_PROVIDER=offline python run_cli.py "Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk." --auto-approve
+ONE_PROVIDER=offline uvicorn one.web:app --port 8000   # same, in the web console
+```
+
+Offline mode replays the recorded demo jobs exactly; anything else raises a clear error. The cache was produced with `ONE_RECORD=1` against the live free tier.
+
+- Speed (Gemini free tier): the chase-late-submittals job reaches its approval step in about 7 to 10 s and the full cycle (approve, wait 7 simulated days, update the log, final report) in about 25 s. A single specialist call takes 4 to 5 s.
 - Rate limits: retries with backoff on 429/5xx.
 
 ## Data
