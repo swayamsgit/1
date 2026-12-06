@@ -23,3 +23,13 @@ document.querySelectorAll('canvas.ic').forEach(cv=>{const k=+cv.dataset.k;const 
 if(location.search.includes('all=1')){document.querySelectorAll('.rv').forEach(e=>{e.classList.add('in');e.style.transition='none'});const t=document.getElementById('track');if(t)t.style.display='none'}
 const _q=new URLSearchParams(location.search);
 if(_q.has('jump')){document.documentElement.style.scrollBehavior='auto';const _el=document.getElementById(_q.get('jump'));_el&&_el.scrollIntoView()}
+/* v4: spotlight, section context, specialist pulse, heading parallax */
+const spot=document.getElementById('spot');
+spot&&addEventListener('pointermove',e=>{spot.style.transform=`translate(${e.clientX}px,${e.clientY}px)`},{passive:true});
+const SECMSG={demo:'live demo - the real loop, scripted',specialists:'four specialists, one conductor',gate:'the approval gate - a human decides',trust:'built to be checked',timeline:'the 7-day run, scrubbed',run:'five providers, two need no key'};
+const hmsg=document.getElementById('hudmsg');
+const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&SECMSG[e.target.id]){window.__sec=e.target.id;if(hmsg)hmsg.textContent=SECMSG[e.target.id];window.__onsec&&window.__onsec(e.target.id)}}),{threshold:.3});
+Object.keys(SECMSG).forEach(id=>{const el=document.getElementById(id);el&&so.observe(el)});
+addEventListener('spec',e=>{document.querySelectorAll('.g4 article').forEach((a,i)=>a.classList.toggle('hot2',i===e.detail))});
+const px=[...document.querySelectorAll('.sec h2')];let pxT=false;
+addEventListener('scroll',()=>{if(pxT)return;pxT=true;requestAnimationFrame(()=>{pxT=false;const vh=innerHeight;px.forEach(el=>{const r=el.getBoundingClientRect();if(r.top<vh&&r.bottom>0)el.style.transform=`translateY(${(r.top+r.height/2-vh/2)*-.05}px)`})})},{passive:true});

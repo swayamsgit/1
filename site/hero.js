@@ -1,5 +1,5 @@
 (()=>{
-const q=new URLSearchParams(location.search),FORCE_P=q.has('p')?+q.get('p'):null,FORCE_T=q.has('t')?+q.get('t'):null;
+const q=new URLSearchParams(location.search),FORCE_P=q.has('p')?+q.get('p'):null,FORCE_T=q.has('t')?+q.get('t'):null,Q2=q.has('all');
 const V=document.getElementById('vox'),Gc=document.getElementById('glow'),vc=V.getContext('2d'),gc=Gc.getContext('2d');
 const scenes=['s0','s1','cols','s2'].map(i=>document.getElementById(i));
 const N=44;let W,H,DPR=1;
@@ -55,6 +55,8 @@ function draw(t,p){
  document.querySelectorAll('#colbars .c').forEach((c,k)=>c.style.height=(cols[k]*10*sm(clamp((p-.4)*4-k*.05))+4)+'px');
  document.querySelectorAll('#dots i').forEach((d,i)=>d.className=(Math.min(3,Math.floor(p*4.2))==i)?'on':'');
  document.getElementById('cap').style.opacity=1-clamp(p*8);
+ const sname=p<.12?'hero':p<.42?'audit log':p<.72?'7-day run':'handoff';
+ const pv=prog();if(!Q2&&pv<1&&sname!==window.__sec){window.__sec=sname;const h2=document.getElementById('hudmsg');if(h2)h2.textContent=sname==='hero'?'the voxel mass is the job':sname==='audit log'?'every action lands here':sname==='7-day run'?'the week, compressed':'hand it the job';window.__onsec&&window.__onsec(sname)}
 }
 const trk=document.getElementById('track');function prog(){return FORCE_P!=null?FORCE_P:clamp(scrollY/(trk.offsetHeight-innerHeight))}
 let ps=0;

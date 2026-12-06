@@ -48,12 +48,12 @@ function run(){
  SCRIPT.forEach(ev=>later(()=>step(ev),ev[0]));
 }
 function step(ev){
- const[,k,a,b,c,d]=ev;
+ const[k,a,b,c,d]=ev;
  if(k==="pl"){pl(a,"on")}
  else if(k==="st")setStage(a,b==="Awaiting approval"?"hold":b==="Complete"?"done":"")
  else if(k==="lg")log(a,b,c,d)
- else if(k==="pw"){mode=a}
- else if(k==="pd"){pl(a,"done")}
+ else if(k==="pw"){mode=a;window.dispatchEvent(new CustomEvent("spec",{detail:a}))}
+ else if(k==="pd"){pl(a,"done");window.dispatchEvent(new CustomEvent("spec",{detail:-1}))}
  else if(k==="gate"){gate.classList.add("live");gate.scrollIntoView({behavior:"smooth",block:"nearest"})}
 }
 function finish(ok){
@@ -94,11 +94,11 @@ function net(t,once){
   NC.fillStyle=on?"#9fa8ff":"#2a2cd8";
   NC.beginPath();NC.arc(x,y,r,0,7);NC.fill();
   if(on){NC.strokeStyle="rgba(159,168,255,.5)";NC.beginPath();NC.arc(x,y,r+5+((t*14)%10),0,7);NC.stroke()}
-  NC.fillStyle=on?"#fff":"#8f95c8";NC.font="500 10px G,sans-serif";NC.textAlign="center";
+  NC.fillStyle=on?"#fff":"#8f95c8";NC.font="500 10px SG,sans-serif";NC.textAlign="center";
   NC.fillText(NLAB[k],x,y-16);
  }
  NC.fillStyle="#fff";NC.beginPath();NC.arc(hub.x,hub.y,10,0,7);NC.fill();
- NC.fillStyle="#8f95c8";NC.font="500 10px G,sans-serif";NC.fillText("conductor",hub.x,hub.y+24);
+ NC.fillStyle="#8f95c8";NC.font="500 10px SG,sans-serif";NC.fillText("conductor",hub.x,hub.y+24);
  if(!once)raf=requestAnimationFrame(ts=>net(ts/1000));
 }
 addEventListener("resize",()=>{NW=netSize();if(!raf)net(0,true)});

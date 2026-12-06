@@ -1,10 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1 | a construction job agent</title>
 <meta name="description" content="Hand 1 a job in plain English. It plans, conducts specialist agents, asks before anything irreversible, logs everything and keeps going for days.">
-<link rel="stylesheet" href="style.css"></head><body>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="stylesheet" href="style.css"></head><body>
 <div id="prog"></div>
+<div id="bgfx"></div><div id="spot"></div>
+<nav id="nav" class="glass"><a class="brand" href="#top"><svg viewBox="0 0 120 120" height="24"><g stroke="#fff" stroke-width="8" stroke-linecap="round"><line x1="60" y1="60" x2="31" y2="31"/><line x1="60" y1="60" x2="89" y2="31"/><line x1="60" y1="60" x2="31" y2="89"/><line x1="60" y1="60" x2="89" y2="89"/></g><circle cx="60" cy="60" r="15" fill="#fff"/><circle cx="31" cy="31" r="8" fill="#8f9bff"/><circle cx="89" cy="31" r="8" fill="#8f9bff"/><circle cx="31" cy="89" r="8" fill="#8f9bff"/><circle cx="89" cy="89" r="8" fill="#8f9bff"/></svg></a><span class="links"><a class="nl" href="#demo">Demo</a><a class="nl" href="#specialists">Specialists</a><a class="nl" href="#trust">Guarantees</a><a class="nl" href="#run">Run it</a></span><a class="pill" href="https://github.com/swayamsgit/1">GitHub</a></nav>
 <div id="track"><div id="stage">
 <canvas id="glow"></canvas><canvas id="vox"></canvas>
-<div id="nav" class="glass"><a class="brand" href="#top"><svg viewBox="-20 -20 360 470" height="26" fill="#fff"><polygon points="120,34 156,0 270,0 270,226 120,226"/><polygon points="0,150 104,40 104,150 0,236"/><polygon points="120,246 270,246 270,382 120,382"/><polygon points="24,400 318,400 318,420 296,440 24,440"/></svg></a><a class="nl" href="#demo">Demo</a><a class="nl" href="#specialists">Specialists</a><a class="nl" href="#trust">Guarantees</a><a class="nl" href="#run">Run it</a><a class="pill" href="https://github.com/swayamsgit/1">GitHub</a></div>
+
 <div id="s0" class="scene"><div class="lab" style="margin-bottom:14px">Kaya AI Grand Challenge / Track 01</div><h1>A job goes in.<br>The whole job comes out.</h1><p>1 is a construction job agent. It reads the project, conducts specialist agents, and holds for a human before anything irreversible.</p><a class="pill" href="#demo">Run the demo</a></div>
 <div id="s1" class="scene glass"><div class="lab" style="margin-bottom:8px">Audit log / live</div><div id="log"></div></div>
 <div id="cols" class="scene glass"><div class="lab">7-day run</div><div class="r" id="colbars"></div><div class="d"><span>D0</span><span>D1</span><span>D2</span><span>D3</span><span>D4</span><span>D5</span><span>D7</span></div></div>
@@ -12,6 +14,8 @@
 <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
 <div id="cap">scroll</div>
 </div></div>
+
+<div id="hud" class="glass"><i></i><span id="hudmsg">hero</span></div>
 
 <main>
 <section id="demo" class="sec"><div class="lab rv">00 / Live demo</div><h2 class="rv">Type a job.<br>Watch it work.</h2>
@@ -79,6 +83,15 @@ python -m one.mcp_server</pre>
 <p class="note rv">Exact provider and offline-mode settings are in the <a href="https://github.com/swayamsgit/1#readme">README</a>.</p>
 <div class="end rv"><h2>Hand it the job.</h2><a class="pill" href="https://github.com/swayamsgit/1">github.com/swayamsgit/1</a></div>
 </section>
-<footer><span>1 / Kaya AI Grand Challenge, Track 01</span><span>All project data is synthetic. MIT license.</span></footer>
+<footer></footer>
 </main>
-<script src="hero.js"></script><script src="demo.js"></script><script src="page.js"></script></body></html>
+<div id="chatwrap">
+<div id="chat" class="glass"><div class="chead"><svg viewBox="0 0 120 120" height="20"><g stroke="#fff" stroke-width="8" stroke-linecap="round"><line x1="60" y1="60" x2="31" y2="31"/><line x1="60" y1="60" x2="89" y2="31"/><line x1="60" y1="60" x2="31" y2="89"/><line x1="60" y1="60" x2="89" y2="89"/></g><circle cx="60" cy="60" r="15" fill="#fff"/><circle cx="31" cy="31" r="8" fill="#8f9bff"/><circle cx="89" cy="31" r="8" fill="#8f9bff"/><circle cx="31" cy="89" r="8" fill="#8f9bff"/><circle cx="89" cy="89" r="8" fill="#8f9bff"/></svg><b>1 / try me</b><span id="cctx">hero</span><button id="cclose" aria-label="close">&times;</button></div>
+<div id="cmsgs"></div>
+<div id="cchips"></div>
+<div class="cinput"><input id="cin" placeholder="Ask 1 anything" spellcheck="false"><button id="csend" aria-label="send">&#8594;</button></div>
+<div class="cfoot" id="cfoot">scripted preview - live endpoint not connected yet</div>
+</div>
+<button id="chatfab" class="glass"><svg viewBox="0 0 120 120" height="24"><g stroke="#fff" stroke-width="8" stroke-linecap="round"><line x1="60" y1="60" x2="31" y2="31"/><line x1="60" y1="60" x2="89" y2="31"/><line x1="60" y1="60" x2="31" y2="89"/><line x1="60" y1="60" x2="89" y2="89"/></g><circle cx="60" cy="60" r="15" fill="#fff"/><circle cx="31" cy="31" r="8" fill="#8f9bff"/><circle cx="89" cy="31" r="8" fill="#8f9bff"/><circle cx="31" cy="89" r="8" fill="#8f9bff"/><circle cx="89" cy="89" r="8" fill="#8f9bff"/></svg><b>Try 1</b></button>
+</div>
+<script src="hero.js"></script><script src="demo.js"></script><script src="chat.js"></script><script src="page.js"></script></body></html>
