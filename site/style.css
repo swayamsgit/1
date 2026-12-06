@@ -140,3 +140,8 @@ footer{padding:14px 6vw;border-top:1px solid #12143a;position:relative}
 .tgstrip:hover{border-color:#9fa8ff;box-shadow:0 8px 30px rgba(26,28,255,.25)}
 
 .tgstrip *,.ctg *{text-decoration:none}
+
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.g3 article{padding:24px}.g3 h3{font:700 15px/1.2 SY;text-transform:uppercase;margin:0 0 10px;letter-spacing:-.01em}.g3 p{font-size:14px;line-height:1.6;color:#aab0e6}
+@media(max-width:1000px){.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.g3{grid-template-columns:1fr}}

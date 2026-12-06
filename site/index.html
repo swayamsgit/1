@@ -42,7 +42,14 @@
 <article class="glass rv"><canvas class="ic" data-k="1"></canvas><h3>Spec compliance</h3><p>Datasheet against spec. Complies, deviates or missing, with verbatim quotes from both sides.</p></article>
 <article class="glass rv"><canvas class="ic" data-k="2"></canvas><h3>Bid leveling</h3><p>A common scope matrix with hidden exclusions surfaced. A price appears only if it literally appears in the bid.</p></article>
 <article class="glass rv"><canvas class="ic" data-k="3"></canvas><h3>Delivery risk</h3><p>Ranked by float: need-by date minus approval plus fabrication lead time. Dates come from code, not the model.</p></article>
+</div>
+<p class="sub rv" style="margin-top:34px">Three more specialists, added after the first submission. Standalone over MCP and the web API; not part of the recorded demo run.</p>
+<div class="g3">
+<article class="glass rv"><h3>Record linking</h3><p>Matches a package to its PO and schedule activity, and a vendor to an email sender, by text similarity. Every link has a score and sources. Weak matches go to a human.</p></article>
+<article class="glass rv"><h3>Forecast ranges</h3><p>Early, likely and late delivery with a float range, not one date. The spread is a stated assumption, not fitted to history.</p></article>
+<article class="glass rv"><h3>Site intake</h3><p>A photo, voice note, video clip or PDF becomes proposed records with a verbatim quote as evidence. Anything it cannot quote is dropped. Nothing is written without a person.</p></article>
 </div></section>
+
 
 <section id="gate" class="sec"><div class="split">
 <div><div class="lab rv">02 / The approval gate</div><h2 class="rv">It asks first.</h2><p class="sub rv">send_email never runs directly. It waits in the console&#39;s approval queue, where a human approves, edits or rejects it. Only an approval executes it, and an idempotency key means a retry after a crash never sends twice. Jobs survive a killed process and resume from SQLite.</p></div>
