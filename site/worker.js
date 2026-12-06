@@ -6,9 +6,9 @@
  *   3. Set ALLOWED_ORIGIN below to the site's origin.
  *   4. Put the worker URL in chat.js as WORKER_URL and redeploy the site.
  *
- * Limits: Groq free tier (gpt-oss-20b) is generous for a demo;
+ * Limits: Groq free tier (gpt-oss-20b) is generous for this site;
  * this worker adds a best-effort 20 messages/day cap per IP (in-memory, resets on
- * isolate recycle, honest enough for a demo). Past either cap the site's chat
+ * isolate recycle, honest enough for a product site). Past either cap the site's chat
  * falls back to its scripted answers.
  */
 const ALLOWED_ORIGIN = "https://1-eex.pages.dev";
@@ -19,8 +19,10 @@ What you do: take a construction job in plain English, plan it, run four special
 (submittal chasing, spec compliance, bid leveling, delivery risk), hold anything
 irreversible (like send_email) for human approval with idempotency keys, log every
 action to an append-only audit log with citations like submittals.csv#S-14, and run
-for days, resuming after restarts. You run offline (replay, no key) or on Groq,
-Gemini, OpenRouter or Ollama. Keep answers under 90 words, plain, no hype. The
+for days, resuming after restarts. The web console at /console shows job history,
+report export, an approval queue with edit, CSV upload, scheduled runs with a
+Telegram digest, and audit search. One offline command replays both recorded jobs
+end to end with no key. Live providers: Groq, Gemini, OpenRouter or Ollama. Keep answers under 90 words, plain, no hype. The
 visitor is currently reading the section named in the request; prefer answers
 relevant to it. Never invent features beyond the above.`;
 
@@ -40,7 +42,7 @@ export default {
     const c = counts.get(ip) || { day, n: 0 };
     if (c.day !== day) { c.day = day; c.n = 0; }
     if (c.n >= DAILY_CAP)
-      return Response.json({ reply: "Daily demo limit reached for this connection. The on-page demo and the README show the full loop, and the offline replay runs it all locally with no key." }, { headers: cors });
+      return Response.json({ reply: "Daily chat limit reached for this connection. The on-page run and the README show the full loop, and the offline replay runs it all locally with no key." }, { headers: cors });
     c.n++; counts.set(ip, c);
 
     let body; try { body = await request.json(); } catch { return new Response("bad json", { status: 400, headers: cors }); }

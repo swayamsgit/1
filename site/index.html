@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1 | a construction job agent</title>
-<meta name="description" content="Hand 1 a job in plain English. It plans, conducts specialist agents, asks before anything irreversible, logs everything and keeps going for days.">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1 | a superintelligent agent for construction</title>
+<meta name="description" content="1 is a superintelligent agent for construction. Hand it a job in plain English: it plans, conducts specialist agents, asks before anything irreversible, logs everything, and keeps going for days.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="stylesheet" href="style.css"></head><body>
 <div id="prog"></div>
 <div id="bgfx"></div><div id="spot"></div>
@@ -7,17 +7,17 @@
 <div id="track"><div id="stage">
 <canvas id="glow"></canvas><canvas id="vox"></canvas>
 
-<div id="s0" class="scene"><h1>A job goes in.<br>The whole job comes out.</h1><p>1 is a construction job agent. It reads the project, conducts specialist agents, and holds for a human before anything irreversible.</p><a class="pill" href="#demo">Run the demo</a></div>
-<div id="s1" class="scene glass"><div class="lab" style="margin-bottom:8px">Audit log / live</div><div id="log"></div></div>
+<div id="s0" class="scene"><h1>A superintelligent agent<br>for construction.</h1><p>Hand it a job in plain English: it plans, reads the project, conducts its specialists, and asks a human before anything irreversible.</p><a class="pill" href="#demo">See it work</a></div>
+<div id="s1" class="scene glass"><div class="lab" style="margin-bottom:8px">Audit log / replay</div><div id="log"></div></div>
 <div id="cols" class="scene glass"><div class="lab">7-day run</div><div class="r" id="colbars"></div><div class="d"><span>D0</span><span>D1</span><span>D2</span><span>D3</span><span>D4</span><span>D5</span><span>D7</span></div></div>
-<div id="s2" class="scene"><div class="lab" style="margin-bottom:18px">Hand it the job</div><h2>Every action logged.<br>Nothing sent unasked.</h2><p>Specialists for submittals, specs, bids and delivery risk. Runs for days. Resumes after a restart.</p><div class="row"><a class="pill" href="https://github.com/swayamsgit/1">View on GitHub</a><a class="pill g" href="#demo">Try the demo</a></div></div>
+<div id="s2" class="scene"><div class="lab" style="margin-bottom:18px">Hand it the job</div><h2>Every action logged.<br>Nothing sent unasked.</h2><p>Specialists for submittals, specs, bids and delivery risk. Runs for days, resumes after a restart, and answers for every action in the log.</p><div class="row"><a class="pill" href="https://github.com/swayamsgit/1">View on GitHub</a><a class="pill g" href="#demo">Watch the run</a></div></div>
 <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
 <div id="cap">scroll</div>
 </div></div>
 
 <main>
-<section id="demo" class="sec"><div class="lab rv">00 / Live demo</div><h2 class="rv">Type a job.<br>Watch it work.</h2>
-<p class="sub rv">A scripted run of the same loop the real agent follows: plan, conduct the specialists, hold at the gate, execute on approval, cite the evidence. Nothing leaves the page.</p>
+<section id="demo" class="sec"><div class="lab rv">00 / The recorded run</div><h2 class="rv">Type a job.<br>Watch it work.</h2>
+<p class="sub rv">A scripted replay of a real recorded run, step for step: plan, conduct the specialists, hold at the gate, execute on approval, cite the evidence. Nothing leaves the page.</p>
 <div class="demogrid">
 <div class="glass democon rv">
 <div class="lab">Job</div>
@@ -36,37 +36,37 @@
 </section>
 
 <section id="specialists" class="sec"><div class="lab rv">01 / The conductor</div><h2 class="rv">One agent.<br>Four specialists.</h2>
-<p class="sub rv">1 breaks a goal into parts and hands each to a specialist. Every specialist also runs standalone over MCP, so Amber or any other agent can call it directly.</p>
+<p class="sub rv">1 breaks a job into parts and hands each to a specialist. Every specialist also runs standalone over MCP, so any other agent can call it directly.</p>
 <div class="g4">
-<article class="glass rv"><canvas class="ic" data-k="0"></canvas><h3>Submittal chasing</h3><p>Finds late submittals, ranks them by schedule float, drafts the chase, logs each reply against its evidence.</p></article>
+<article class="glass rv"><canvas class="ic" data-k="0"></canvas><h3>Submittal chasing</h3><p>Finds late submittals, ranks them by schedule float, drafts the chase, and logs each reply against its evidence.</p></article>
 <article class="glass rv"><canvas class="ic" data-k="1"></canvas><h3>Spec compliance</h3><p>Datasheet against spec. Complies, deviates or missing, with verbatim quotes from both sides.</p></article>
 <article class="glass rv"><canvas class="ic" data-k="2"></canvas><h3>Bid leveling</h3><p>A common scope matrix with hidden exclusions surfaced. A price appears only if it literally appears in the bid.</p></article>
 <article class="glass rv"><canvas class="ic" data-k="3"></canvas><h3>Delivery risk</h3><p>Ranked by float: need-by date minus approval plus fabrication lead time. Dates come from code, not the model.</p></article>
 </div></section>
 
 <section id="gate" class="sec"><div class="split">
-<div><div class="lab rv">02 / The approval gate</div><h2 class="rv">It asks first.</h2><p class="sub rv">send_email never runs directly. It is queued as an approval request. Only a human approval executes it, and an idempotency key means a retry after a crash never sends twice. Jobs survive a killed process and resume from SQLite.</p></div>
+<div><div class="lab rv">02 / The approval gate</div><h2 class="rv">It asks first.</h2><p class="sub rv">send_email never runs directly. It waits in the console&#39;s approval queue, where a human approves, edits or rejects it. Only an approval executes it, and an idempotency key means a retry after a crash never sends twice. Jobs survive a killed process and resume from SQLite.</p></div>
 <div class="glass gatecard rv"><div class="lab">Approval required / send_email</div><p class="to">To: Voltline Electrical <span>known contact</span></p><p class="body">"Submittal S-14 is 11 days past due and sits on the critical path. Please confirm a resubmittal date by Friday."</p><div class="btns"><button class="pill" id="ap">Approve</button><button class="pill g" id="rej">Reject</button></div><div class="res" id="res"></div></div>
 </div></section>
 
 <section id="trust" class="sec"><div class="lab rv">03 / What it will not do</div><h2 class="rv">Built to be checked.</h2>
 <div class="rows">
-<div class="row3 glass rv"><b>Logs every action</b><span>Append-only audit log: plan notes, every tool call with arguments and outcome, approvals, executions.</span></div>
+<div class="row3 glass rv"><b>Logs every action</b><span>Append-only audit log: plan notes, every tool call with its arguments and outcome, approvals, executions. Searchable from the console.</span></div>
 <div class="row3 glass rv"><b>Cites its sources</b><span>Every result carries refs such as submittals.csv#S-1. A finding that cites something the job never read is rejected.</span></div>
 <div class="row3 glass rv"><b>Does not make things up</b><span>Recipients must be known contacts. Quotes are checked verbatim. Prices must appear in the bid.</span></div>
 <div class="row3 glass rv"><b>Hands off when unsure</b><span>Findings under 0.6 confidence go to a needs-human list instead of being asserted.</span></div>
 <div class="row3 glass rv"><b>Works over days</b><span>Simulated 7-day runs. Kill the process, resume, and it never repeats an action.</span></div>
 </div></section>
 
-<section id="timeline" class="sec"><div class="lab rv">04 / The 7-day run, scrubbed</div><h2 class="rv">Seven days.<br>One timeline.</h2>
-<p class="sub rv">The recorded run, hour by hour. Drag the cursor across it and the audit log jumps to that moment.</p>
+<section id="timeline" class="sec"><div class="lab rv">04 / The 7-day run</div><h2 class="rv">Seven days.<br>One timeline.</h2>
+<p class="sub rv">The recorded run, hour by hour. Drag the cursor and the audit log jumps to that moment.</p>
 <div class="glass tl rv"><input type="range" id="tscr" min="0" max="96" value="96" step="1"><div class="tlmeta"><span id="tltime">Day 7, 08:12</span><span id="tlcount">24 logged actions</span></div><div id="tllog"></div></div>
 </section>
 
 <section id="run" class="sec"><div class="lab rv">05 / Run it</div><h2 class="rv">Pick a provider.<br>Two need no key.</h2>
 <div class="g5" id="providers">
-<div class="glass p hot rv" data-p="Offline replay"><b>Offline replay</b><span>no key</span><p>The recorded 7-day run replays end to end: console, approvals, mailbox. Zero external calls.</p></div>
-<div class="glass p rv" data-p="Groq"><b>Groq</b><span>GROQ_API_KEY</span><p>Default live provider. Llama 3.3 70B on the free tier.</p></div>
+<div class="glass p hot rv" data-p="Offline replay"><b>Offline replay</b><span>no key</span><p>One command replays both recorded jobs end to end: console, approvals, mailbox. Zero external calls.</p></div>
+<div class="glass p rv" data-p="Groq"><b>Groq</b><span>GROQ_API_KEY</span><p>Default live provider. Free tier available.</p></div>
 <div class="glass p rv" data-p="Gemini"><b>Gemini</b><span>GEMINI_API_KEY</span><p>Documented fallback. Free key from AI Studio.</p></div>
 <div class="glass p rv" data-p="OpenRouter"><b>OpenRouter</b><span>OPENROUTER_API_KEY</span><p>One key, many models, including free Llama and DeepSeek variants.</p></div>
 <div class="glass p rv" data-p="Ollama"><b>Ollama</b><span>no key</span><p>A fully local live run. Pull a model, point 1 at localhost:11434.</p></div>
@@ -74,12 +74,13 @@
 <pre class="glass code rv"><span class="c" id="provnote"># offline replay selected</span>
 <span class="c"># install</span>
 pip install -r requirements.txt
-<span class="c"># web console with approval buttons and live audit log</span>
+<span class="c"># console at /console: job history, report export, approval queue</span>
+<span class="c"># with edit, CSV upload, audit search, scheduled runs + Telegram digest</span>
 uvicorn one.web:app --port 8000
 <span class="c"># MCP server for other agents</span>
 python -m one.mcp_server</pre>
-<p class="note rv">Exact provider and offline-mode settings are in the <a href="https://github.com/swayamsgit/1#readme">README</a>.</p>
-<a class="glass tgstrip rv" href="https://t.me/swayams_kaya_one_bot" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" height="22" fill="currentColor" style="flex:none"><path d="M9.04 15.37l-.38 5.32c.54 0 .78-.23 1.06-.5l2.55-2.44 5.28 3.87c.97.53 1.66.25 1.92-.9L22.9 3.35c.31-1.42-.51-1.98-1.46-1.63L2.4 9.63c-1.4.54-1.38 1.32-.24 1.67l4.86 1.52L18.3 5.9c.53-.35 1.01-.16.61.19L9.04 15.37z"/></svg><span><b>Try the 1 bot on Telegram</b><i>The same agent, driven from chat. This demo bot answers in its owner&#39;s Telegram only; deploy 1 yourself and it gets a bot of your own.</i></span><em>open &#8599;</em></a>
+<p class="note rv">Provider keys and offline settings are in the <a href="https://github.com/swayamsgit/1#readme">README</a>.</p>
+<a class="glass tgstrip rv" href="https://t.me/swayams_kaya_one_bot" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" height="22" fill="currentColor" style="flex:none"><path d="M9.04 15.37l-.38 5.32c.54 0 .78-.23 1.06-.5l2.55-2.44 5.28 3.87c.97.53 1.66.25 1.92-.9L22.9 3.35c.31-1.42-.51-1.98-1.46-1.63L2.4 9.63c-1.4.54-1.38 1.32-.24 1.67l4.86 1.52L18.3 5.9c.53-.35 1.01-.16.61.19L9.04 15.37z"/></svg><span><b>Try the 1 bot on Telegram</b><i>The same agent, driven from chat. This bot answers in its owner&#39;s Telegram only; deploy 1 yourself and it gets a bot of your own.</i></span><em>open &#8599;</em></a>
 <div class="end rv"><h2>Hand it the job.</h2><a class="pill" href="https://github.com/swayamsgit/1">github.com/swayamsgit/1</a></div>
 </section>
 <footer></footer>
@@ -89,7 +90,7 @@ python -m one.mcp_server</pre>
 <div id="cmsgs"></div>
 <div id="cchips"></div>
 <div class="cinput"><input id="cin" placeholder="Ask 1 anything" spellcheck="false"><button id="csend" aria-label="send">&#8594;</button></div>
-<a class="ctg" href="https://t.me/swayams_kaya_one_bot" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" height="13" fill="currentColor" style="flex:none"><path d="M9.04 15.37l-.38 5.32c.54 0 .78-.23 1.06-.5l2.55-2.44 5.28 3.87c.97.53 1.66.25 1.92-.9L22.9 3.35c.31-1.42-.51-1.98-1.46-1.63L2.4 9.63c-1.4.54-1.38 1.32-.24 1.67l4.86 1.52L18.3 5.9c.53-.35 1.01-.16.61.19L9.04 15.37z"/></svg>Try the 1 bot on Telegram</a><div class="cfoot" id="cfoot">scripted preview - live endpoint not connected yet</div>
+<a class="ctg" href="https://t.me/swayams_kaya_one_bot" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" height="13" fill="currentColor" style="flex:none"><path d="M9.04 15.37l-.38 5.32c.54 0 .78-.23 1.06-.5l2.55-2.44 5.28 3.87c.97.53 1.66.25 1.92-.9L22.9 3.35c.31-1.42-.51-1.98-1.46-1.63L2.4 9.63c-1.4.54-1.38 1.32-.24 1.67l4.86 1.52L18.3 5.9c.53-.35 1.01-.16.61.19L9.04 15.37z"/></svg>Try the 1 bot on Telegram</a><div class="cfoot" id="cfoot">scripted answers - live endpoint not connected</div>
 </div>
 <button id="chatfab" class="glass"><svg viewBox="0 0 120 120" height="24"><g stroke="#fff" stroke-width="8" stroke-linecap="round"><line x1="60" y1="60" x2="31" y2="31"/><line x1="60" y1="60" x2="89" y2="31"/><line x1="60" y1="60" x2="31" y2="89"/><line x1="60" y1="60" x2="89" y2="89"/></g><circle cx="60" cy="60" r="15" fill="#fff"/><circle cx="31" cy="31" r="8" fill="#8f9bff"/><circle cx="89" cy="31" r="8" fill="#8f9bff"/><circle cx="31" cy="89" r="8" fill="#8f9bff"/><circle cx="89" cy="89" r="8" fill="#8f9bff"/></svg><b>Try 1</b></button>
 </div>

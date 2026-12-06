@@ -26,7 +26,7 @@ if(_q.has('jump')){document.documentElement.style.scrollBehavior='auto';const _e
 /* v4: spotlight, section context, specialist pulse, heading parallax */
 const spot=document.getElementById('spot');
 spot&&addEventListener('pointermove',e=>{spot.style.transform=`translate(${e.clientX}px,${e.clientY}px)`},{passive:true});
-const SECMSG={demo:'live demo - the real loop, scripted',specialists:'four specialists, one conductor',gate:'the approval gate - a human decides',trust:'built to be checked',timeline:'the 7-day run, scrubbed',run:'five providers, two need no key'};
+const SECMSG={demo:'the recorded run - the real loop, replayed',specialists:'four specialists, one conductor',gate:'the approval gate - a human decides',trust:'built to be checked',timeline:'the 7-day run, hour by hour',run:'five providers, two need no key'};
 const hmsg=document.getElementById('hudmsg');
 const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&SECMSG[e.target.id]){window.__sec=e.target.id;if(hmsg)hmsg.textContent=SECMSG[e.target.id];window.__onsec&&window.__onsec(e.target.id)}}),{threshold:.3});
 Object.keys(SECMSG).forEach(id=>{const el=document.getElementById(id);el&&so.observe(el)});
