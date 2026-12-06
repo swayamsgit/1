@@ -2,7 +2,7 @@
 
 **A general-purpose construction job agent.** Hand it a job in plain English ("chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk"). 1 plans the steps, uses its tools, asks a human before anything that cannot be undone, logs every action, and picks up where it left off after a restart.
 
-Kaya AI Grand Challenge, Track 01 (Amber General Intelligence), challenge 1.1 "Amber Computer: any job, end to end".
+Kaya AI Grand Challenge, Track 01 (Amber General Intelligence), challenge 1.1 "Amber Computer: any job, end to end". Product site: https://1-eex.pages.dev
 
 1 is a contextually aware agent: it pulls what matters from the project's mailbox, files and schedule before it acts. Inside this 1.1 entry it also demonstrates the other two Track 01 challenges: **1.2 The conductor** (it breaks a goal down and conducts specialist agents, which are also exposed over MCP so Amber can call them) and **1.3 Work that takes days** (jobs run over simulated days, survive a killed process, and never repeat an action).
 
@@ -73,7 +73,7 @@ ONE_PROVIDER=offline python run_cli.py "Chase every submittal more than a week l
 ONE_PROVIDER=offline uvicorn one.web:app --port 8000   # same, in the web console
 ```
 
-Offline mode replays the recorded demo jobs exactly; anything else raises a clear error. The cache was produced with `ONE_RECORD=1` against the live free tier.
+Offline mode replays only the model responses that have been recorded into `data/replay_cache.json`; a request with no recorded response raises a clear error. Coverage of the recorded demo jobs is still being extended, so a live provider is the reliable path for now. The cache was produced with `ONE_RECORD=1` against the live free tier.
 
 - Speed (Gemini free tier): the chase-late-submittals job reaches its approval step in about 7 to 10 s and the full cycle (approve, wait 7 simulated days, update the log, final report) in about 25 s. A single specialist call takes 4 to 5 s.
 - Rate limits: retries with backoff on 429/5xx.
