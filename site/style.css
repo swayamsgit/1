@@ -129,3 +129,14 @@ footer{padding:14px 6vw;border-top:1px solid #12143a;position:relative}
 @media(max-width:600px){#hud{left:12px;bottom:12px;max-width:60vw}#chatwrap{right:12px;bottom:12px}#chat{height:70vh}}
 
 @media(max-width:480px){#nav .pill{display:none}}
+
+.ctg{text-decoration:none;display:flex;align-items:center;gap:7px;padding:8px 14px;font:500 10.5px SG;letter-spacing:.08em;text-transform:uppercase;color:#aab1f0;border-top:1px solid rgba(140,150,255,.12)}
+.ctg:hover{color:#fff}
+.tgstrip{text-decoration:none;display:flex;align-items:center;gap:16px;padding:18px 22px;margin-top:22px;color:#fff}
+.tgstrip span{flex:1}
+.tgstrip b{display:block;font:600 14px SG;letter-spacing:.02em}
+.tgstrip i{display:block;font:400 12px SG;font-style:normal;color:#8a90c8;margin-top:3px}
+.tgstrip em{font:500 11px JM,monospace;font-style:normal;color:#aab1f0;text-transform:uppercase;letter-spacing:.1em}
+.tgstrip:hover{border-color:#9fa8ff;box-shadow:0 8px 30px rgba(26,28,255,.25)}
+
+.tgstrip *,.ctg *{text-decoration:none}
