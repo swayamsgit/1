@@ -148,7 +148,7 @@ Beyond the job view, the web console has a second page for running 1 day to day:
 
 - **Approval queue**: every pending email in one place, edit subject and body before approving, approve all.
 - **Job history**: past jobs with status, steps, emails sent and pending, and a one-click Markdown report per job (`/api/jobs/<id>/report.md`).
-- **Your project data**: upload your own submittal log CSV (columns `id, package, title, vendor_id, due_date, status`); the demo copy is kept and "Reset to demo" restores it.
+- **Your project data**: upload a submittal log CSV, including an export from another system. `one/ingest.py` accepts comma, semicolon or tab files, a BOM, other header names ("Submittal #", "Responsible Contractor", "Required Date" and similar), dates like `01/25/2027` or `25-Jan-2027`, and vendor names instead of ids. It reports every assumption and every row it rejected (duplicate id, no due date) instead of guessing; ambiguous day/month dates are read month-first and flagged. Tested on one made-up export, not on real Procore files. The demo copy is kept and "Reset to demo" restores it. Vendors not in `vendors.csv` are warned about, because emails cannot go to them.
 - **Scheduled runs and digest**: run a goal every N minutes, and send a digest of recent jobs and pending approvals to Telegram (`POST /api/digest`).
 - **Audit log**: search and filter the append-only audit trail (`/api/audit?q=&kind=`).
 

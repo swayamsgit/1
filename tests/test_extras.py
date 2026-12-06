@@ -29,7 +29,7 @@ def test_queue_edit_and_audit_search():
     assert any(r["kind"] == "human_edit" for r in c.get("/api/audit?q=human_edit").json())
 
 def test_upload_and_reset():
-    bad = c.post("/api/upload/submittals", json={"csv": "a,b\n1,2"}).json(); assert "missing" in bad["error"]
+    bad = c.post("/api/upload/submittals", json={"csv": "a,b\n1,2"}).json(); assert "could not find columns" in bad["error"]
     good = "id,package,title,vendor_id,due_date,status\nX-1,480V Switchgear,t,V01,2026-12-01,Not submitted\n"
     assert c.post("/api/upload/submittals", json={"csv": good}).json()["rows"] == 1
     from one import world; assert [r["id"] for r in world.submittals()] == ["X-1"]

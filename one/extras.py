@@ -85,19 +85,21 @@ def queue_all():
 REQ = ["id", "package", "title", "vendor_id", "due_date", "status"]
 @router.post("/api/upload/submittals")
 def upload(body: dict = Body(...)):
+    from . import ingest
     text = body.get("csv", "")
-    rows = list(csv.DictReader(io.StringIO(text)))
-    if not rows: return {"error": "empty csv"}
-    miss = [c for c in REQ if c not in rows[0]]
-    if miss: return {"error": "missing columns: " + ", ".join(miss)}
+    if not text.strip(): return {"error": "empty csv"}
+    res = ingest.normalize(text)
+    if "error" in res: return {"error": res["error"]}
+    rows = res["rows"]
+    if not rows: return {"error": "no readable rows", "rejected": res["rejected"], "warnings": res["warnings"]}
     live, demo = config.DATA / "submittals.csv", config.DATA / "submittals.csv.demo"
     if not demo.exists(): demo.write_text(live.read_text())
     cols = list(csv.DictReader(io.StringIO(demo.read_text())).fieldnames)
     buf = io.StringIO(); w = csv.DictWriter(buf, fieldnames=cols, extrasaction="ignore")
     w.writeheader()
     for r in rows: w.writerow({c: r.get(c, "") for c in cols})
-    live.write_text(buf.getvalue()); store.audit(None, "upload", {"rows": len(rows)})
-    return {"ok": True, "rows": len(rows)}
+    live.write_text(buf.getvalue()); store.audit(None, "upload", {"rows": len(rows), "rejected": len(res["rejected"])})
+    return {"ok": True, "rows": len(rows), "rejected": res["rejected"], "warnings": res["warnings"]}
 
 @router.post("/api/upload/reset")
 def upload_reset():
