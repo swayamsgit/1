@@ -58,7 +58,7 @@ def world():
             "inbox": store.q("SELECT id,day,sender,subject,body FROM mail WHERE box='inbox' AND day<=? ORDER BY day DESC", (store.today().isoformat(),)),
             "outbox": store.q("SELECT id,day,recipient,subject FROM mail WHERE box='outbox' ORDER BY day DESC"),
             "edits": store.q("SELECT row_id,field,old,new,evidence FROM edits ORDER BY id DESC"),
-            "llm": {"model": config.MODEL, **llm.USAGE}}
+            "llm": {"model": config.MODEL, "provider": llm.provider(), **llm.USAGE}}
 
 @app.post("/api/time/advance")
 def advance(body: dict = Body(...)): return {"today": store.advance(int(body.get("days", 1))).isoformat()}
