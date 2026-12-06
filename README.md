@@ -10,7 +10,7 @@ Kaya AI Grand Challenge, Track 01 (Amber General Intelligence), challenge 1.1 "A
 
 | Requirement | How 1 does it |
 |---|---|
-| Any job, plain English | LLM plan-act-observe loop over 19 tools (submittal log, POs, schedule, inbox/outbox, documents, specialists). No job is hardcoded. |
+| Any job, plain English | LLM plan-act-observe loop over 20 tools (submittal log, POs, schedule, inbox/outbox, documents, specialists). No job is hardcoded. |
 | Asks before anything irreversible | `send_email` never runs directly. It is queued as an approval request; only a human `approve_action` executes it. |
 | Logs every action | Append-only `one_audit.jsonl`: plan notes, every tool call with arguments and outcome, approvals, executions. |
 | Resumes after a restart | Conversation, jobs, approvals and the simulated world live in SQLite. `resume` reloads history and continues. |
@@ -56,7 +56,7 @@ Claude Desktop / any MCP client config:
 plain-English job
       |
   agent.py  plan -> act -> observe loop (Gemini function calling, history in SQLite)
-      |-- tools.py        19 tools, each returns JSON + sources
+      |-- tools.py        20 tools, each returns JSON + sources
       |-- approval gate   irreversible tools -> pending approval -> human -> execute -> resume
       |-- specialists.py  check_compliance, level_bids, delivery_risk (callable standalone over MCP too)
       |-- linking.py      link_records: package <-> PO <-> schedule activity, vendor <-> email sender (no model, no built-in map)
