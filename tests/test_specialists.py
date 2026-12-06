@@ -68,3 +68,11 @@ def test_specialists_over_the_mcp_protocol():
     out = asyncio.run(go())
     assert schema.validate(out["forecast_delivery"]) == [] and schema.validate(out["rank_delivery_risk"]) == []
     assert out["link_records"]["packages"]["links"]
+
+def test_extra_tools_are_off_by_default_so_the_replay_cache_stays_valid():
+    from one import tools
+    assert "forecast_delivery" not in tools.REGISTRY and "link_records" not in tools.REGISTRY
+    import subprocess
+    out = subprocess.run([sys.executable, "-c", "from one import tools; print(sorted(k for k in ('link_records','forecast_delivery') if k in tools.REGISTRY))"],
+                         cwd=str(ROOT), env=dict(os.environ, ONE_EXTRA_TOOLS="1"), capture_output=True, text=True).stdout
+    assert "link_records" in out and "forecast_delivery" in out

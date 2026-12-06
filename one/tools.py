@@ -205,3 +205,15 @@ def note(job, text):
     if len(new) > 3000: new = new[-3000:]
     store.x("INSERT OR REPLACE INTO world VALUES(?,?)", (k, new))
     return _ok(saved=True, notes_chars=len(new))
+
+# Optional extra specialist tools for the planning agent. OFF by default: adding tools changes the model request, which
+# would invalidate the recorded offline replay cache. Enable with ONE_EXTRA_TOOLS=1 when running against a live provider.
+import os as _os
+if _os.environ.get("ONE_EXTRA_TOOLS") == "1":
+    from . import linking as _linking, forecast as _forecast
+
+    @tool("link_records", "Specialist: link each procurement package to its PO and schedule activity, and vendors to email senders. Weak matches come back needs_human.", {})
+    def link_records(job): return {"packages": _linking.link_packages(), "vendors": _linking.link_vendors(), "sources": ["submittals.csv", "purchase_orders.csv", "schedule.csv", "vendors.csv"]}
+
+    @tool("forecast_delivery", "Specialist: early/likely/late delivery dates and float ranges for every open submittal. The spread is an assumption stated in the result. Prefer this over a single date when reporting risk.", {})
+    def forecast_delivery(job): return _forecast.forecast_delivery(store.today())
