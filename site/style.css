@@ -18,8 +18,8 @@ canvas#glow,canvas#vox{position:absolute;inset:0;width:100%;height:100%}
 #nav .pill{padding:8px 16px}
 .lab{font:500 11px SG;letter-spacing:.16em;text-transform:uppercase;color:#8f9bff}
 .scene{position:absolute;opacity:0;will-change:opacity,transform,filter;z-index:3}
-#s0{left:2.2vw;bottom:8vh;width:min(440px,90vw)}
-#s0 h1{font:500 clamp(22px,2.4vw,34px)/1.3 G}#s0 p{font:400 14px/1.6 SG;color:#8f95c8;margin:12px 0 20px;max-width:390px}
+#s0{left:2.2vw;bottom:8vh;width:min(500px,90vw)}
+#s0 h1{font:500 clamp(22px,2.4vw,34px)/1.3 G}#s0 p{font:400 16px/1.65 SG;color:#8f95c8;margin:14px 0 24px;max-width:430px}
 #s1{right:5vw;top:14vh;width:min(420px,88vw);padding:20px 22px;font:400 13px/2 JM,monospace}
 #s1 .t{color:#8f9bff}#s1 .hold{background:#3a3dff;padding:2px 9px;border-radius:4px}
 #s2{left:50%;top:50%;text-align:center;width:min(900px,92vw)}
