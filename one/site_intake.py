@@ -7,7 +7,7 @@ Checks done in code, not by the model:
   - a record with no verifiable evidence is dropped and counted; low confidence goes to a human."""
 import base64, json, re
 from pathlib import Path
-from . import llm, world, specialists, config
+from . import llm, world, config
 from .config import CONFIDENCE_THRESHOLD
 
 MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".heic": "image/heic",

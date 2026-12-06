@@ -20,6 +20,15 @@ Kaya AI Grand Challenge, Track 01 (Amber General Intelligence), challenge 1.1 "A
 | No made-up facts | Recipients must be known contacts. Log edits must cite evidence read in the job. Specialist quotes are checked verbatim against the source text, prices must appear in the bid, and dates come from code, not the model. |
 | Callable by another agent | MCP server (`python -m one.mcp_server`) exposing `run_job`, `get_job_status`, `approve_action`, `get_log`, plus standalone specialists. |
 
+## How this maps to the judging criteria
+
+| Criterion | Where to look | Honest status |
+|---|---|---|
+| Accuracy on realistic examples | Findings cite the rows and messages they came from; quotes and prices are checked in code; dates and float are computed in code. Tests: `scripts/run_tests.sh`. A second, different project (`tests/fixtures/hospital`) runs through the deterministic specialists unchanged. | Data is synthetic and small (36 submittals). Not evaluated on real project data. |
+| Customer value | The job from the first section, with approval-gated emails, a Markdown report per job, a console for the approval queue, forecast ranges and site intake. | A prototype with a simulated mailbox, not connected to real email or Procore. |
+| Trustworthiness | `sources`, `confidence`, `needs_human` on every specialist result (`one/schema.py`); unverifiable items dropped and counted; low-confidence items handed to a human; nothing sent without approval. | Confidence scores come from the model plus code checks, and are not calibrated against labelled data. |
+| Build quality | One-command offline run, `scripts/run_tests.sh` (offline, no key), MCP tested over the real protocol, cost $0 on free tiers, measured run time (see Providers and cost). | Tests cover the core rules, not every path. Live-model behavior varies between runs. |
+
 ## Quick start
 
 ```bash

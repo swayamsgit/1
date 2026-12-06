@@ -2,8 +2,7 @@
 Each returns structured JSON with sources, a confidence score, and a human handoff flag. LLM output is
 verified in code: every quoted piece of evidence must literally appear in the cited document, or it is dropped."""
 import re
-from pathlib import Path
-from . import llm, store
+from . import llm
 from .config import DATA, CONFIDENCE_THRESHOLD
 from . import world
 

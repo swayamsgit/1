@@ -1,6 +1,6 @@
 """Tool registry for the 1 agent. Every tool returns JSON with `sources` (file#row / doc#line / mail#id).
 Tools marked irreversible never execute directly: they are queued for human approval."""
-import json, uuid, hashlib
+import hashlib
 from datetime import date, timedelta
 from . import store, world, specialists, config
 from .config import DATA
