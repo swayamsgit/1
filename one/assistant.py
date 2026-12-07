@@ -7,7 +7,7 @@ Trust checks done in CODE, not by the model: every cited source must be one a to
 conversation, otherwise the claim is marked unverified and the answer is flagged needs_human."""
 import json, os
 from pathlib import Path
-from . import store, llm, tools, config, linking, forecast, exports
+from . import store, llm, tools, config, linking, forecast, exports, weather
 from .tools import REGISTRY, ToolError
 
 READ_TOOLS = ["list_submittals", "get_submittal", "get_vendor", "list_purchase_orders", "get_schedule", "schedule_risk", "rank_delivery_risk",
@@ -36,6 +36,9 @@ def _registry():
     reg["export_calendar"] = _spec("export_calendar", "Summarize the calendar events (need-by, likely delivery, due dates) and give the .ics download link.", {},
         lambda job: {"event_count": len(exports.calendar_events(store.today())), "events": exports.calendar_events(store.today())[:20], "download": "/api/export/calendar.ics",
                      "sources": ["submittals.csv", "purchase_orders.csv", "schedule.csv"], "confidence": 0.8, "needs_human": False})
+    reg["site_weather"] = _spec("site_weather", "Free weather forecast (Open-Meteo) for a site given as a place name or coordinates: flags heavy rain, high gusts and freezing days against stated thresholds. The project data has no site address; ask the user for one if needed.",
+        {"place": {"type": "string"}, "latitude": {"type": "number"}, "longitude": {"type": "number"}, "days": {"type": "integer", "description": "1-14"}},
+        lambda job, place=None, latitude=None, longitude=None, days=7: weather.site_weather(place, latitude, longitude, days))
     S = {"type": "string"}
     reg["answer"] = _spec("answer", "Give the final answer. Call this once, last.", {
         "summary": {"type": "string", "description": "2-4 sentence answer"},

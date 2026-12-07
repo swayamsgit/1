@@ -93,6 +93,10 @@ def im_xlsx(body: dict = Body(...)):
     try: return exports.import_xlsx(base64.b64decode(body["data_base64"]))
     except ImportError: return JSONResponse({"error": "openpyxl is not installed"}, 501)
 
+@app.post("/api/import/document")
+def im_doc(body: dict = Body(...)):
+    return exports.extract_text(base64.b64decode(body["data_base64"]), str(body.get("filename", "file.txt")))
+
 @app.post("/api/import/eml")
 def im_eml(body: dict = Body(...)): return exports.parse_eml(base64.b64decode(body["data_base64"]))
 

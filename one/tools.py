@@ -87,12 +87,16 @@ def read_outbox(job):
 def read_document(job, path):
     p = (DATA / path).resolve()
     if DATA.resolve() not in p.parents or not p.exists(): raise ToolError(f"no such document {path}")
+    if p.suffix.lower() in (".pdf", ".docx", ".xlsx"):
+        from . import exports; r = exports.extract_text(p.read_bytes(), p.name)
+        if "error" in r: raise ToolError(r["error"])
+        return _ok(path=path, text=r["text"], sources=[f"{path}#L{i}" for i in range(1, r["line_count"] + 1)] + [path])
     lines = p.read_text().splitlines()
     return _ok(path=path, text="\n".join(f"L{i}: {l}" for i, l in enumerate(lines, 1)), sources=[f"{path}#L{i}" for i in range(1, len(lines) + 1)] + [path])
 
 @tool("list_documents", "List available supplier documents, bids and specs.", {})
 def list_documents(job):
-    files = sorted(str(p.relative_to(DATA)) for d in ("docs", "specs") for p in (DATA / d).glob("*.txt"))
+    files = sorted(str(p.relative_to(DATA)) for d in ("docs", "specs") for p in sorted((DATA / d).glob("*")) if p.suffix.lower() in (".txt", ".pdf", ".docx", ".xlsx"))
     return _ok(files=files, sources=files)
 
 @tool("check_compliance", "Specialist: compare a submittal's supplier document against its spec section. Returns complies/deviates/missing per requirement with verbatim citations and a confidence.", {"submittal_id": S("e.g. S-002")}, ["submittal_id"])

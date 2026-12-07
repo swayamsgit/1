@@ -1,3 +1,4 @@
+import os
 """MCP server: lets another agent (e.g. Amber) hand 1 a job or call a single specialist.
 Run:  python -m one.mcp_server            (stdio)
       python -m one.mcp_server --http     (streamable HTTP on :8765)
@@ -93,6 +94,18 @@ def ask_assistant(question: str) -> dict:
     """Ask the 1 assistant a question about the project. It calls the read-only tools and specialists, cites sources, flags needs_human, and cannot write or send. Needs a live model key (or a recorded example question offline)."""
     from . import assistant
     return assistant.ask(question)
+
+@mcp.tool()
+def site_weather(place: str = "", latitude: float | None = None, longitude: float | None = None, days: int = 7) -> dict:
+    """Free Open-Meteo forecast for a site (place name or coordinates): flags heavy rain, high gusts, freezing days against stated assumed thresholds."""
+    from . import weather
+    return weather.site_weather(place or None, latitude, longitude, days)
+
+@mcp.tool()
+def extract_text(file_path: str) -> dict:
+    """Read a local .pdf, .docx, .xlsx or text file into numbered lines for citation. Scanned PDFs are reported, not guessed."""
+    from . import exports
+    return exports.extract_text(open(file_path, "rb").read(), os.path.basename(file_path))
 
 if __name__ == "__main__":
     if "--http" in sys.argv: mcp.run(transport="streamable-http")

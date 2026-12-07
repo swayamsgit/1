@@ -63,3 +63,22 @@ def test_assistant_is_read_only_checks_sources_and_replays_examples():
             store.reset(True); out = assistant.ask(q); assert out.get("summary") and not out.get("error"), q
         store.reset(True); assert "recorded answers" in assistant.ask("something never recorded")["error"]
     finally: del os.environ["ONE_PROVIDER"]
+
+def test_document_reader_and_weather_with_a_stubbed_service():
+    import io, zipfile
+    from unittest import mock
+    from one import exports, weather
+    docx = io.BytesIO()
+    with zipfile.ZipFile(docx, "w") as z:
+        z.writestr("word/document.xml", '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Short-circuit rating: 65 kA</w:t></w:r></w:p><w:p><w:r><w:t>Seismic: IBC 2021</w:t></w:r></w:p></w:body></w:document>')
+    r = exports.extract_text(docx.getvalue(), "spec.docx")
+    assert r["line_count"] == 2 and "L1: Short-circuit rating: 65 kA" in r["text"] and r["sources"][0] == "spec.docx#L1"
+    assert exports.extract_text(b"%PDF-1.4 not really", "x.pdf")["needs_human"]
+    from openpyxl import Workbook
+    wb = Workbook(); wb.active.append(["a", 1]); b = io.BytesIO(); wb.save(b)
+    assert "a | 1" in exports.extract_text(b.getvalue(), "t.xlsx")["text"]
+    fake = {"daily": {"time": ["2027-02-01", "2027-02-02"], "precipitation_sum": [12.0, 0.0], "wind_gusts_10m_max": [30, 70], "temperature_2m_min": [3, -2], "temperature_2m_max": [8, 4]}}
+    with mock.patch.object(weather, "_get", return_value=fake):
+        w = weather.site_weather(latitude=20.3, longitude=85.8, days=2)
+    assert w["flagged_days"] == ["2027-02-01", "2027-02-02"] and w["days"][1]["flags"] == ["high gusts", "freezing"] and w["thresholds_assumed"]
+    assert weather.site_weather()["needs_human"]          # no place given: asks, does not assume

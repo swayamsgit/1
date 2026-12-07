@@ -102,3 +102,29 @@ def parse_eml(raw):
             "text": text[:4000], "sources": ["the .eml file as provided"], "confidence": 0.9 if vid else 0.4,
             "needs_human": vid is None or not dates,
             "note": "Extraction only. A promised date in an email is a claim; it does not update the log until a person or an approved action does."}
+
+def extract_text(data, filename):
+    """Plain text from .txt/.md/.csv, .pdf (pypdf), .docx (stdlib zip+xml) or .xlsx, as numbered lines for citation.
+    A scanned PDF has no text layer: the result says so instead of returning nothing."""
+    name = filename.lower()
+    try:
+        if name.endswith(".pdf"):
+            from pypdf import PdfReader
+            pages = [(p.extract_text() or "") for p in PdfReader(io.BytesIO(data)).pages]
+            if not "".join(pages).strip(): return {"error": "this PDF has no text layer (scanned?). Use site_intake, which reads page images.", "needs_human": True, "confidence": 0}
+            text = "\n".join(pages)
+        elif name.endswith(".docx"):
+            import zipfile
+            from xml.etree import ElementTree as ET
+            ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+            root = ET.fromstring(zipfile.ZipFile(io.BytesIO(data)).read("word/document.xml"))
+            text = "\n".join("".join(t.text or "" for t in p.iter(ns + "t")) for p in root.iter(ns + "p"))
+        elif name.endswith(".xlsx"):
+            from openpyxl import load_workbook
+            wb = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+            text = "\n".join(f"[{ws.title}] " + " | ".join("" if v is None else str(v) for v in row) for ws in wb.worksheets for row in ws.iter_rows(values_only=True))
+        else: text = data.decode("utf-8", "replace")
+    except Exception as e: return {"error": f"could not read {filename}: {type(e).__name__}: {e}", "needs_human": True, "confidence": 0}
+    lines = [l for l in text.splitlines() if l.strip()]
+    return {"filename": filename, "line_count": len(lines), "text": "\n".join(f"L{i}: {l}" for i, l in enumerate(lines, 1)),
+            "sources": [f"{filename}#L{i}" for i in range(1, len(lines) + 1)] or [filename], "confidence": 0.95 if lines else 0.0, "needs_human": not lines}
