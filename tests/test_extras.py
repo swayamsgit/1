@@ -40,3 +40,26 @@ def test_schedule_and_digest():
     assert c.get("/api/schedules").json()[0]["id"] == s["id"]
     assert "daily digest" in c.post("/api/digest").json()["text"]
     c.delete(f"/api/schedules/{s['id']}"); assert c.get("/api/schedules").json() == []
+
+def test_assistant_is_read_only_checks_sources_and_replays_examples():
+    import os, tempfile
+    from one import assistant, store, llm, tools
+    store.reset(True)
+    reg = assistant._registry()
+    assert not {"send_email", "draft_email", "update_submittal", "wait_days"} & set(reg)      # no write or send tools exist for it
+    assert {"check_compliance", "level_bids", "rank_delivery_risk", "link_records", "forecast_delivery", "export_calendar"} <= set(reg)
+    # a scripted model that cites one real source and one invented one
+    script = iter([{"parts": [{"functionCall": {"name": "get_submittal", "args": {"id": "S-1"}}}]},
+                   {"parts": [{"functionCall": {"name": "answer", "args": {"summary": "x", "confidence": 0.9, "needs_human": False,
+                     "findings": [{"claim": "real", "sources": ["submittals.csv#S-1"]}, {"claim": "made up", "sources": ["mail#M-999"]}]}}}]}])
+    real = llm.step; llm.step = lambda *a, **k: next(script)
+    try: r = assistant.ask("test")
+    finally: llm.step = real
+    assert [f["verified"] for f in r["findings"]] == [True, False] and r["needs_human"] and r["confidence"] <= 0.5 and "warning" in r
+    # offline replay: recorded example answers, and a clear message for anything else
+    os.environ["ONE_PROVIDER"] = "offline"
+    try:
+        for q in assistant.EXAMPLES:
+            store.reset(True); out = assistant.ask(q); assert out.get("summary") and not out.get("error"), q
+        store.reset(True); assert "recorded answers" in assistant.ask("something never recorded")["error"]
+    finally: del os.environ["ONE_PROVIDER"]

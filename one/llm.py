@@ -34,7 +34,11 @@ def provider():
 
 # ---------- replay cache ----------
 
+import threading
+_tl = threading.local()          # lets the assistant use its own recorded cache without touching the demo-job cache
+
 def _cache_path():
+    if getattr(_tl, "cache", None): return Path(_tl.cache)
     return Path(os.environ.get("ONE_REPLAY", config.ROOT / "data" / "replay_cache.json"))
 
 def _key(body):

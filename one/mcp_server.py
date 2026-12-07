@@ -88,6 +88,12 @@ def parse_email(eml_path: str) -> dict:
     from . import exports
     return exports.parse_eml(open(eml_path, "rb").read())
 
+@mcp.tool()
+def ask_assistant(question: str) -> dict:
+    """Ask the 1 assistant a question about the project. It calls the read-only tools and specialists, cites sources, flags needs_human, and cannot write or send. Needs a live model key (or a recorded example question offline)."""
+    from . import assistant
+    return assistant.ask(question)
+
 if __name__ == "__main__":
     if "--http" in sys.argv: mcp.run(transport="streamable-http")
     else: mcp.run()

@@ -4,7 +4,7 @@ from pathlib import Path
 from fastapi import FastAPI, Body
 from fastapi.responses import HTMLResponse, JSONResponse
 import base64, tempfile, os
-from . import agent, store, config, llm, whatsapp, telegram, extras, exports, linking, forecast, site_intake
+from . import agent, store, config, llm, whatsapp, telegram, extras, exports, assistant, linking, forecast, site_intake
 
 app = FastAPI(title="1")
 app.include_router(whatsapp.router)
@@ -73,6 +73,12 @@ def sp_link(): return {"packages": linking.link_packages(), "vendors": linking.l
 def sp_forecast(): return forecast.forecast_delivery(store.today())
 
 from fastapi.responses import Response
+@app.post("/api/assistant")
+def ask_assistant(body: dict = Body(...)): return assistant.ask(str(body.get("question", ""))[:1000], body.get("history"))
+
+@app.get("/api/assistant/examples")
+def assistant_examples(): return {"examples": assistant.EXAMPLES, "mode": llm.provider()}
+
 @app.get("/api/export/calendar.ics")
 def ex_ics(): return Response(exports.export_ics(store.today()), media_type="text/calendar", headers={"Content-Disposition": "attachment; filename=one-schedule.ics"})
 
