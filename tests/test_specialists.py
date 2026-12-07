@@ -217,3 +217,12 @@ def test_morning_brief_baseline_then_diff():
     assert "baseline" in a["text"].lower() and a["sources"] and isinstance(a["needs_human"], bool)
     b = brief.morning_brief(label="t-brief")
     assert "Nothing changed" in b["text"]
+
+
+def test_po_exposure_unpriced_and_priced():
+    from one import exposure
+    a = exposure.po_exposure()
+    assert a["delay_priced"] is False and "delay_cost_likely_usd" not in a and a["po_count"] >= 1
+    assert a["committed_on_at_risk_usd"] == sum(r["committed_usd"] for r in a["at_risk_pos"])
+    b = exposure.po_exposure(delay_cost_per_day=1000)
+    assert b["delay_cost_likely_usd"] == sum(r["days_late_likely"] for r in b["at_risk_pos"]) * 1000

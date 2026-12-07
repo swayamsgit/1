@@ -76,6 +76,10 @@ def sp_changed(label: str = "default"): return changes.what_changed(label, store
 def sp_brief(label: str = "morning"):
     from . import brief as _b
     return _b.morning_brief(store.today(), label)
+@app.get("/api/specialists/po_exposure")
+def sp_exp(delay_cost_per_day: float | None = None):
+    from . import exposure as _e
+    return _e.po_exposure(store.today(), delay_cost_per_day)
 @app.get("/api/specialists/audit_package")
 def sp_audit(package: str = "switchgear", order_by: str = "", budget_usd: float | None = None):
     from . import audit as _a
