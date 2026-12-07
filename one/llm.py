@@ -102,14 +102,13 @@ def _post_gemini(model, body, timeout=90, key=None, attempts=6):
 # ---------- openai-compatible (groq, openrouter, ollama) ----------
 
 # OpenAI-compatible providers (all have a free tier; limits and model names change, so every model is overridable with ONE_<NAME>_MODEL).
-# Defaults for cerebras, mistral and together are UNTESTED here (no key was available when written).
+# Defaults for cerebras and together are UNTESTED here (no key was available when written).
 OA = {"groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
       "cerebras": ("https://api.cerebras.ai/v1", "gpt-oss-120b"),
-      "mistral": ("https://api.mistral.ai/v1", "mistral-small-latest"),
       "cohere": ("https://api.cohere.ai/compatibility/v1", "command-a-03-2025"),
       "openrouter": ("https://openrouter.ai/api/v1", "nvidia/nemotron-3-ultra-550b-a55b:free"),
       "together": ("https://api.together.xyz/v1", "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free")}
-DEFAULT_ORDER = ["gemini", "groq", "cerebras", "mistral", "cohere", "openrouter", "together"]
+DEFAULT_ORDER = ["gemini", "groq", "cerebras", "cohere", "openrouter", "together"]
 
 def keys(name):
     """API keys for a provider, in order, from NAME_API_KEY, NAME_API_KEYS (comma separated) and NAME_API_KEY_FILES (comma separated paths).

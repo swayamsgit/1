@@ -104,9 +104,9 @@ def test_provider_chain_rotates_keys_then_providers_and_never_leaks_a_key():
         with mock.patch.object(llm, "_try", side_effect=llm.LLMError("401: bad key", status=401)), mock.patch.object(llm.time, "sleep"):
             try: llm.call({"contents": []}); assert False
             except llm.LLMError as e: assert "secret" not in str(e) and "all providers failed" in str(e)
-    os.environ["ONE_PROVIDERS"] = "mistral,groq"
+    os.environ["ONE_PROVIDERS"] = "cerebras,groq"
     try:
-        with mock.patch.dict(os.environ, {"MISTRAL_API_KEY": "m-1", "GROQ_API_KEY": "q-1"}): assert llm.chain() == [("mistral", 0), ("groq", 0)]
+        with mock.patch.dict(os.environ, {"CEREBRAS_API_KEY": "m-1", "GROQ_API_KEY": "q-1"}): assert llm.chain() == [("cerebras", 0), ("groq", 0)]
     finally: del os.environ["ONE_PROVIDERS"]
 
 def test_openrouter_refuses_a_paid_model():
