@@ -115,7 +115,7 @@ def test_openrouter_refuses_a_paid_model():
     from one import llm
     with mock.patch.dict(os.environ, {"ONE_OPENROUTER_MODEL": "openai/gpt-4o"}):
         try: llm._post_openai("openrouter", {"contents": []}, key="k", attempts=1); assert False
-        except llm.LLMError as e: assert "not a ':free' model" in str(e)
+        except llm.LLMError as e: assert "not a free model" in str(e)
 
 
 def test_strict_openai_compatible_messages_and_malformed_findings():
@@ -131,3 +131,13 @@ def test_strict_openai_compatible_messages_and_malformed_findings():
     out = assistant._finish({"summary": "s", "findings": ["a bare string", {"claim": "c", "sources": []}], "confidence": 0.9}, set(), [], dict(llm.USAGE))
     assert out["needs_human"] and out["confidence"] <= 0.5
     assert all(not f["verified"] for f in out["findings"])
+
+
+def test_kilo_refuses_a_paid_model_and_needs_no_key():
+    import os
+    from unittest import mock
+    from one import llm
+    with mock.patch.dict(os.environ, {"ONE_KILO_MODEL": "anthropic/claude-sonnet"}):
+        try: llm._post_openai("kilo", {"contents": [{"role": "user", "parts": [{"text": "hi"}]}]}, attempts=1); assert False
+        except llm.LLMError as e: assert "not a free model" in str(e)
+    with mock.patch.dict(os.environ, {"ONE_PROVIDERS": "kilo"}): assert llm.chain() == [("kilo", 0)]

@@ -106,6 +106,7 @@ def _post_gemini(model, body, timeout=90, key=None, attempts=6):
 OA = {"groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
       "cerebras": ("https://api.cerebras.ai/v1", "gpt-oss-120b"),
       "cohere": ("https://api.cohere.ai/compatibility/v1", "command-a-03-2025"),
+      "kilo": ("https://api.kilo.ai/api/gateway", "kilo-auto/free"),
       "openrouter": ("https://openrouter.ai/api/v1", "nvidia/nemotron-3-ultra-550b-a55b:free"),
       "together": ("https://api.together.xyz/v1", "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free")}
 DEFAULT_ORDER = ["gemini", "groq", "cerebras", "cohere", "openrouter", "together"]
@@ -193,11 +194,13 @@ def _from_openai(j):
 
 def _post_openai(prov, body, timeout=120, key=None, attempts=14):
     base, key0, model = _oa_settings(prov); key = key or key0
-    if prov == "openrouter" and not model.endswith(":free"): raise LLMError(f"openrouter model '{model}' is not a ':free' model; refusing to call a paid model")
+    if prov in ("openrouter", "kilo") and not (model.endswith(":free") or model == "kilo-auto/free"):
+        raise LLMError(f"{prov} model '{model}' is not a free model; refusing to call a paid model")
     payload = {"model": model, "messages": _to_messages(body), "temperature": (body.get("generationConfig") or {}).get("temperature", 0.2)}
     tools = _to_tools(body)
     if tools: payload["tools"] = tools; payload["tool_choice"] = "required" if (body.get("toolConfig") or {}).get("functionCallingConfig", {}).get("mode") == "ANY" else "auto"
-    headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
+    headers = {"Content-Type": "application/json"}
+    if key: headers["Authorization"] = f"Bearer {key}"  # kilo's free models also work with no key at all
     last = None
     for attempt in range(attempts):
         t0 = time.time()
