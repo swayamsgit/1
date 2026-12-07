@@ -106,9 +106,10 @@ def _post_gemini(model, body, timeout=90, key=None, attempts=6):
 OA = {"groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
       "cerebras": ("https://api.cerebras.ai/v1", "gpt-oss-120b"),
       "mistral": ("https://api.mistral.ai/v1", "mistral-small-latest"),
+      "cohere": ("https://api.cohere.ai/compatibility/v1", "command-a-03-2025"),
       "openrouter": ("https://openrouter.ai/api/v1", "nvidia/nemotron-3-ultra-550b-a55b:free"),
       "together": ("https://api.together.xyz/v1", "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free")}
-DEFAULT_ORDER = ["gemini", "groq", "cerebras", "mistral", "openrouter", "together"]
+DEFAULT_ORDER = ["gemini", "groq", "cerebras", "mistral", "cohere", "openrouter", "together"]
 
 def keys(name):
     """API keys for a provider, in order, from NAME_API_KEY, NAME_API_KEYS (comma separated) and NAME_API_KEY_FILES (comma separated paths).
@@ -152,7 +153,7 @@ def _to_messages(body):
                               "content": json.dumps(fr.get("response", {}))})
         if tools: msgs.extend(tools)
         if calls: msgs.append({"role": "assistant", "content": "\n".join(texts) or None, "tool_calls": calls})
-        elif texts or not calls: msgs.append({"role": role, "content": "\n".join(texts)})
+        elif texts or not tools: msgs.append({"role": role, "content": "\n".join(texts)})
     # Small context windows: keep the system prompt, the job message and only the most recent turns.
     # The agent's own notes (see the note tool) carry what older turns established.
     keepn = int(os.environ.get("ONE_KEEP_MSGS", "0"))

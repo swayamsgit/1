@@ -100,6 +100,7 @@ def tools_trim(res, limit=12000):
 def _finish(a, seen, trace, u0):
     findings, bad = [], 0
     for f in a.get("findings") or []:
+        if not isinstance(f, dict): f = {"claim": str(f), "sources": []}  # malformed finding from a weaker model: kept, but unverified
         srcs = [str(x) for x in (f.get("sources") or [])]
         unver = [x for x in srcs if not _ref_ok(x, seen)]
         if unver or not srcs: bad += 1
