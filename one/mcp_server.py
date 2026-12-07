@@ -76,6 +76,18 @@ def site_intake(file_path: str, note: str = "") -> dict:
     """Specialist (standalone): turn a site photo, voice note or short video (a local file path) into proposed structured records with verbatim evidence, confidence and needs_human. Needs GEMINI_API_KEY. Writes nothing."""
     return _si.site_intake(file_path, note)
 
+@mcp.tool()
+def export_calendar() -> dict:
+    """Specialist (standalone, deterministic): the .ics text (need-by, likely delivery, submittal due dates) for import into any calendar app."""
+    from . import exports
+    return {"ics": exports.export_ics(store.today()), "sources": ["submittals.csv", "purchase_orders.csv", "schedule.csv"], "confidence": 0.8, "needs_human": False}
+
+@mcp.tool()
+def parse_email(eml_path: str) -> dict:
+    """Specialist (standalone): read a local .eml file: sender, matched vendor, dates mentioned with evidence, submittal ids, attachment names. Extraction only; writes nothing."""
+    from . import exports
+    return exports.parse_eml(open(eml_path, "rb").read())
+
 if __name__ == "__main__":
     if "--http" in sys.argv: mcp.run(transport="streamable-http")
     else: mcp.run()

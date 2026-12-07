@@ -4,7 +4,7 @@ from pathlib import Path
 from fastapi import FastAPI, Body
 from fastapi.responses import HTMLResponse, JSONResponse
 import base64, tempfile, os
-from . import agent, store, config, llm, whatsapp, telegram, extras, linking, forecast, site_intake
+from . import agent, store, config, llm, whatsapp, telegram, extras, exports, linking, forecast, site_intake
 
 app = FastAPI(title="1")
 app.include_router(whatsapp.router)
@@ -71,6 +71,24 @@ def sp_link(): return {"packages": linking.link_packages(), "vendors": linking.l
 
 @app.get("/api/specialists/forecast_delivery")
 def sp_forecast(): return forecast.forecast_delivery(store.today())
+
+from fastapi.responses import Response
+@app.get("/api/export/calendar.ics")
+def ex_ics(): return Response(exports.export_ics(store.today()), media_type="text/calendar", headers={"Content-Disposition": "attachment; filename=one-schedule.ics"})
+
+@app.get("/api/export/log.xlsx")
+def ex_xlsx():
+    try: data = exports.export_xlsx(store.today())
+    except ImportError: return JSONResponse({"error": "openpyxl is not installed (pip install openpyxl)"}, 501)
+    return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": "attachment; filename=one-log.xlsx"})
+
+@app.post("/api/import/xlsx")
+def im_xlsx(body: dict = Body(...)):
+    try: return exports.import_xlsx(base64.b64decode(body["data_base64"]))
+    except ImportError: return JSONResponse({"error": "openpyxl is not installed"}, 501)
+
+@app.post("/api/import/eml")
+def im_eml(body: dict = Body(...)): return exports.parse_eml(base64.b64decode(body["data_base64"]))
 
 @app.post("/api/specialists/site_intake")
 def sp_intake(body: dict = Body(...)):

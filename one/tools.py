@@ -210,10 +210,15 @@ def note(job, text):
 # would invalidate the recorded offline replay cache. Enable with ONE_EXTRA_TOOLS=1 when running against a live provider.
 import os as _os
 if _os.environ.get("ONE_EXTRA_TOOLS") == "1":
-    from . import linking as _linking, forecast as _forecast
+    from . import linking as _linking, forecast as _forecast, exports as _exports
 
     @tool("link_records", "Specialist: link each procurement package to its PO and schedule activity, and vendors to email senders. Weak matches come back needs_human.", {})
     def link_records(job): return {"packages": _linking.link_packages(), "vendors": _linking.link_vendors(), "sources": ["submittals.csv", "purchase_orders.csv", "schedule.csv", "vendors.csv"]}
 
     @tool("forecast_delivery", "Specialist: early/likely/late delivery dates and float ranges for every open submittal. The spread is an assumption stated in the result. Prefer this over a single date when reporting risk.", {})
     def forecast_delivery(job): return _forecast.forecast_delivery(store.today())
+
+    @tool("export_calendar", "Specialist: build an .ics calendar text of need-by, likely delivery and submittal due dates. Returns the event list and a count; the file itself is served by the console.", {})
+    def export_calendar(job):
+        ev = _exports.calendar_events(store.today())
+        return {"events": ev[:50], "event_count": len(ev), "download": "/api/export/calendar.ics", "sources": ["submittals.csv", "purchase_orders.csv", "schedule.csv"], "confidence": 0.8, "needs_human": False}
