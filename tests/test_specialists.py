@@ -209,3 +209,11 @@ def test_audit_flags_bad_sources_and_unsupported_amounts():
     assert 987654321.0 in a["audit"]["amounts_not_found_in_sources"]
     low = audit.audited({"sources": ["purchase_orders.csv"], "confidence": 0.3, "needs_human": False})
     assert low["needs_human"] is True
+
+
+def test_morning_brief_baseline_then_diff():
+    from one import brief
+    a = brief.morning_brief(label="t-brief")
+    assert "baseline" in a["text"].lower() and a["sources"] and isinstance(a["needs_human"], bool)
+    b = brief.morning_brief(label="t-brief")
+    assert "Nothing changed" in b["text"]

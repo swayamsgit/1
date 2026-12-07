@@ -5,7 +5,7 @@ Run:  python -m one.mcp_server            (stdio)
 All outputs are structured JSON with sources and confidence."""
 import json, sys, time
 from mcp.server.fastmcp import FastMCP
-from . import agent, store, specialists, linking, forecast, conductor, changes, audit as _audit, site_intake as _si
+from . import agent, store, specialists, linking, forecast, conductor, changes, brief as _brief, audit as _audit, site_intake as _si
 
 mcp = FastMCP("one", host="0.0.0.0", port=8765)
 
@@ -104,6 +104,11 @@ def review_package(package: str = "switchgear", order_by: str = "", budget_usd: 
 def audit_package(package: str = "switchgear", order_by: str = "", budget_usd: float | None = None) -> dict:
     """review_package, then re-open every cited source and check that each source resolves and each amount/date stated is supported by it. Adds an `audit` block; forces needs_human on any failure."""
     return _audit.audited(conductor.review_package(package, order_by or None, budget_usd, store.today()))
+
+@mcp.tool()
+def morning_brief(label: str = "morning") -> dict:
+    """What to know today, from code only: what changed since the last brief, open items at risk with float ranges, and submittals over a week late. Every line cites a source. Sends nothing."""
+    return _brief.morning_brief(store.today(), label)
 
 @mcp.tool()
 def what_changed(label: str = "default") -> dict:

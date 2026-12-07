@@ -3,6 +3,7 @@
 Newest first. Every entry is in the repo history.
 
 ## Overnight build (Dec 8)
+- `morning_brief`: code-only daily brief (what changed, items at risk with float ranges, submittals over a week late), every line sourced.
 - Console: a "Package review, what changed, self-check" panel (review_package, audit, what_changed).
 - `audit_package`: re-opens every cited source and checks references and amounts (f6bff7d).
 - `what_changed`: snapshot diff for slipped dates, price moves, documents, emails (e36ee0c).
