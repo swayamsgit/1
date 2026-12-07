@@ -108,3 +108,11 @@ def test_provider_chain_rotates_keys_then_providers_and_never_leaks_a_key():
     try:
         with mock.patch.dict(os.environ, {"MISTRAL_API_KEY": "m-1", "GROQ_API_KEY": "q-1"}): assert llm.chain() == [("mistral", 0), ("groq", 0)]
     finally: del os.environ["ONE_PROVIDERS"]
+
+def test_openrouter_refuses_a_paid_model():
+    import os
+    from unittest import mock
+    from one import llm
+    with mock.patch.dict(os.environ, {"ONE_OPENROUTER_MODEL": "openai/gpt-4o"}):
+        try: llm._post_openai("openrouter", {"contents": []}, key="k", attempts=1); assert False
+        except llm.LLMError as e: assert "not a ':free' model" in str(e)

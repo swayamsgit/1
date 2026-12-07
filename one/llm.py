@@ -106,7 +106,7 @@ def _post_gemini(model, body, timeout=90, key=None, attempts=6):
 OA = {"groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
       "cerebras": ("https://api.cerebras.ai/v1", "gpt-oss-120b"),
       "mistral": ("https://api.mistral.ai/v1", "mistral-small-latest"),
-      "openrouter": ("https://openrouter.ai/api/v1", "meta-llama/llama-3.3-70b-instruct:free"),
+      "openrouter": ("https://openrouter.ai/api/v1", "nvidia/nemotron-3-ultra-550b-a55b:free"),
       "together": ("https://api.together.xyz/v1", "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free")}
 DEFAULT_ORDER = ["gemini", "groq", "cerebras", "mistral", "openrouter", "together"]
 
@@ -193,6 +193,7 @@ def _from_openai(j):
 
 def _post_openai(prov, body, timeout=120, key=None, attempts=14):
     base, key0, model = _oa_settings(prov); key = key or key0
+    if prov == "openrouter" and not model.endswith(":free"): raise LLMError(f"openrouter model '{model}' is not a ':free' model; refusing to call a paid model")
     payload = {"model": model, "messages": _to_messages(body), "temperature": (body.get("generationConfig") or {}).get("temperature", 0.2)}
     tools = _to_tools(body)
     if tools: payload["tools"] = tools; payload["tool_choice"] = "required" if (body.get("toolConfig") or {}).get("functionCallingConfig", {}).get("mode") == "ANY" else "auto"
@@ -257,7 +258,7 @@ def call(body):
                 _record(body, j); _last_good["last"] = f"{prov}#{i + 1}"; return j
             except LLMError as e:
                 errors.append(f"{prov}#{i + 1}: {str(e)[:120]}")      # provider and key NUMBER only, never the key
-                if e.status in (401, 403, 429) or "rate" in str(e).lower(): _cool[(prov, i)] = time.time() + (3600 if e.status in (401, 403) else 60)
+                if e.status in (401, 402, 403, 429) or "rate" in str(e).lower(): _cool[(prov, i)] = time.time() + (3600 if e.status in (401, 402, 403) else 60)
         if len(ch) == 1 and sweep == 0: break
         time.sleep(5 if sweep == 0 else 20)
     raise LLMError("all providers failed: " + " | ".join(errors[-6:]))
