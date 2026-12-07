@@ -7,13 +7,13 @@ Trust checks done in CODE, not by the model: every cited source must be one a to
 conversation, otherwise the claim is marked unverified and the answer is flagged needs_human."""
 import json, os
 from pathlib import Path
-from . import store, llm, tools, config, linking, forecast, exports, weather
+from . import store, llm, tools, config, linking, forecast, exports, weather, holidays
 from .tools import REGISTRY, ToolError
 
 READ_TOOLS = ["list_submittals", "get_submittal", "get_vendor", "list_purchase_orders", "get_schedule", "schedule_risk", "rank_delivery_risk",
               "read_inbox", "read_outbox", "list_documents", "read_document", "check_compliance", "level_bids"]
 CACHE = config.ROOT / "data" / "assistant_cache.json"
-MAX_STEPS = 10
+MAX_STEPS = 16
 
 SYSTEM = """You are the 1 assistant for a general contractor's project engineer (procurement, submittals, schedule). Answer the question using your tools, then call answer.
 Rules:
@@ -39,6 +39,9 @@ def _registry():
     reg["site_weather"] = _spec("site_weather", "Free weather forecast (Open-Meteo) for a site given as a place name or coordinates: flags heavy rain, high gusts and freezing days against stated thresholds. The project data has no site address; ask the user for one if needed.",
         {"place": {"type": "string"}, "latitude": {"type": "number"}, "longitude": {"type": "number"}, "days": {"type": "integer", "description": "1-14"}},
         lambda job, place=None, latitude=None, longitude=None, days=7: weather.site_weather(place, latitude, longitude, days))
+    reg["public_holidays"] = _spec("public_holidays", "Free public holidays (Nager.Date) for a country and year, optionally between start and end dates (YYYY-MM-DD). The project data has no country; ask the user if needed. Use it to check whether a need-by or delivery date lands on a holiday.",
+        {"country": {"type": "string", "description": "two-letter code, e.g. US"}, "year": {"type": "integer"}, "start": {"type": "string"}, "end": {"type": "string"}},
+        lambda job, country=None, year=None, start=None, end=None: holidays.public_holidays(country, year, start, end))
     S = {"type": "string"}
     reg["answer"] = _spec("answer", "Give the final answer. Call this once, last.", {
         "summary": {"type": "string", "description": "2-4 sentence answer"},

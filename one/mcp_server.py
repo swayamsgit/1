@@ -96,6 +96,12 @@ def ask_assistant(question: str) -> dict:
     return assistant.ask(question)
 
 @mcp.tool()
+def public_holidays(country: str, year: int = 0, start: str = "", end: str = "") -> dict:
+    """Free Nager.Date public holidays for a two-letter country code and year, optionally between start and end (YYYY-MM-DD). Public holidays only; site working days are set by local rules and the contract."""
+    from . import holidays
+    return holidays.public_holidays(country, year or None, start or None, end or None)
+
+@mcp.tool()
 def site_weather(place: str = "", latitude: float | None = None, longitude: float | None = None, days: int = 7) -> dict:
     """Free Open-Meteo forecast for a site (place name or coordinates): flags heavy rain, high gusts, freezing days against stated assumed thresholds."""
     from . import weather

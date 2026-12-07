@@ -141,3 +141,16 @@ def test_kilo_refuses_a_paid_model_and_needs_no_key():
         try: llm._post_openai("kilo", {"contents": [{"role": "user", "parts": [{"text": "hi"}]}]}, attempts=1); assert False
         except llm.LLMError as e: assert "not a free model" in str(e)
     with mock.patch.dict(os.environ, {"ONE_PROVIDERS": "kilo"}): assert llm.chain() == [("kilo", 0)]
+
+
+def test_public_holidays_with_a_stubbed_service():
+    from unittest import mock
+    from one import holidays
+    class R:
+        status_code = 200
+        def raise_for_status(self): pass
+        def json(self): return [{"date": "2027-01-01", "name": "New Year's Day", "global": True}, {"date": "2027-07-04", "name": "Independence Day", "global": True}]
+    with mock.patch.object(holidays.requests, "get", return_value=R()):
+        h = holidays.public_holidays("us", 2027, start="2027-06-01")
+    assert h["count"] == 1 and h["holidays"][0]["date"] == "2027-07-04" and h["sources"] and "Public holidays only" in h["note"]
+    assert holidays.public_holidays("")["needs_human"] and holidays.public_holidays("USA")["needs_human"]   # no country: asks, does not assume
