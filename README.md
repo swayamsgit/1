@@ -44,7 +44,7 @@ pip install -r requirements.txt
 # No key? Run the recorded demo job offline (no network, no account):
 ONE_PROVIDER=offline python run_cli.py "Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk." --auto-approve
 # With a free key (Groq, Gemini, OpenRouter or local Ollama, see Providers below):
-export GROQ_API_KEY=...              # or GEMINI_API_KEY=... (free key from https://aistudio.google.com/apikey)
+export GROQ_API_KEY=...              # or GEMINI_API_KEY=... (several: GEMINI_API_KEYS=k1,k2) (free key from https://aistudio.google.com/apikey)
 python run_cli.py "Chase every submittal more than a week late, update the log as vendors reply, and tell me which ones put the schedule at risk." --auto-approve
 uvicorn one.web:app --port 8000      # web console with approval buttons and live audit log; extras at /console
 python -m one.mcp_server             # MCP server over stdio (add --http for streamable HTTP on :8765)
@@ -83,9 +83,11 @@ Specialists: **spec compliance** (supplier datasheet vs spec, complies/deviates/
 | Mode | Env | Notes |
 |---|---|---|
 | **Offline replay** (no key, no network) | `ONE_PROVIDER=offline` | Replays the recorded responses for the demo jobs from `data/replay_cache.json`. Zero external calls: the console, approvals and the 7 day mailbox timeline all work. |
-| **Groq** (default live) | `GROQ_API_KEY` | Free tier (8k tokens/min, so about one step a minute). Model `openai/gpt-oss-120b`, the tool-calling model recorded for the offline fixtures (`ONE_GROQ_MODEL`). |
-| **Gemini** (fallback) | `GEMINI_API_KEY` | Free tier. `gemini-3.5-flash-lite` (`ONE_MODEL`), fallback `gemini-3.5-flash`. |
-| **OpenRouter** | `OPENROUTER_API_KEY` | Free models: `meta-llama/llama-3.3-70b-instruct:free` (default), deepseek free variants (`ONE_OPENROUTER_MODEL`). |
+| **Gemini** (first in the default order) | `GEMINI_API_KEY`, more keys in `GEMINI_API_KEYS` (comma separated) or `GEMINI_API_KEY_FILES` (comma separated file paths) | Free tier. `gemini-3.5-flash-lite` (`ONE_MODEL`), fallback `gemini-3.5-flash`. Tested live. |
+| **Groq** | `GROQ_API_KEY` / `_KEYS` / `_KEY_FILES` | Free tier (8k tokens/min, 200k tokens/day). Model `openai/gpt-oss-120b` (`ONE_GROQ_MODEL`). Tested live. |
+| **Cerebras, Mistral, Together** | `CEREBRAS_...`, `MISTRAL_...`, `TOGETHER_...` (same three forms) | OpenAI-compatible, free tiers. Default models are `gpt-oss-120b`, `mistral-small-latest`, `meta-llama/Llama-3.3-70B-Instruct-Turbo-Free`; override with `ONE_<NAME>_MODEL`. **Untested: no key was available when written**, and free-tier model names change. |
+| **OpenRouter** | `OPENROUTER_API_KEY` / `_KEYS` / `_KEY_FILES` | Free models: `meta-llama/llama-3.3-70b-instruct:free` (default, `ONE_OPENROUTER_MODEL`). |
+| **Ordering and rotation** | `ONE_PROVIDERS="gemini,groq,..."`, or `ONE_PROVIDER=x` to pin one | By default every provider that has a key is used in the order Gemini, Groq, Cerebras, Mistral, OpenRouter, Together. A rate-limited or rejected key is skipped for a while and the next key, then the next provider, is tried; if everything is limited it waits and retries. Keys stay in memory: not written to the replay cache, the audit log or error messages (errors name the provider and key number only). Free tiers only. |
 | **Ollama** (fully local, no key) | `ONE_OLLAMA_HOST`, `ONE_OLLAMA_MODEL` (default `llama3.1`) | OpenAI-compatible endpoint at `http://localhost:11434`. |
 
 Provider auto-select: `ONE_PROVIDER` wins; otherwise Groq if its key is set, then Gemini, then OpenRouter, then Ollama. Cost per run: **$0** on every provider above. A typical job is 6 to 15 model calls.

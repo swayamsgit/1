@@ -21,15 +21,19 @@ from . import config
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 USAGE = {"calls": 0, "prompt_tokens": 0, "output_tokens": 0, "seconds": 0.0}
 
-class LLMError(RuntimeError): pass
+class LLMError(RuntimeError):
+    def __init__(self, msg, status=None):
+        super().__init__(msg); self.status = status
+
+def _status(text):
+    m = re.match(r"(\d{3})\b", text or ""); return int(m.group(1)) if m else None
 
 def provider():
     p = (os.environ.get("ONE_PROVIDER") or "").strip().lower()
     if p: return p
     if os.environ.get("ONE_OFFLINE") == "1": return "offline"
-    if os.environ.get("GROQ_API_KEY"): return "groq"
-    if config.API_KEY: return "gemini"
-    if os.environ.get("OPENROUTER_API_KEY"): return "openrouter"
+    for n in DEFAULT_ORDER:
+        if keys(n): return n
     return "ollama"
 
 # ---------- replay cache ----------
@@ -66,19 +70,20 @@ def _record(body, j):
 
 # ---------- gemini ----------
 
-def _post_gemini(model, body, timeout=90):
-    if not config.API_KEY:
+def _post_gemini(model, body, timeout=90, key=None, attempts=6):
+    key = key or config.API_KEY
+    if not key:
         raise LLMError("No GEMINI_API_KEY set (free key: https://aistudio.google.com/apikey)")
     last = None
     import copy; body = copy.deepcopy(body)
     for c in body.get("contents", []):
         for pt in c.get("parts", []):
             if "functionCall" in pt and "thoughtSignature" not in pt: pt["thoughtSignature"] = "skip_thought_signature_validator"
-    for attempt in range(6):
+    for attempt in range(attempts):
         t0 = time.time()
         try:
             r = requests.post(GEMINI_URL.format(model=model), json=body, timeout=timeout,
-                              headers={"x-goog-api-key": config.API_KEY, "Content-Type": "application/json"})
+                              headers={"x-goog-api-key": key, "Content-Type": "application/json"})
         except requests.RequestException as e:
             last = str(e); time.sleep(2 + attempt * 2); continue
         USAGE["seconds"] += time.time() - t0; USAGE["calls"] += 1
@@ -89,21 +94,43 @@ def _post_gemini(model, body, timeout=90):
             return j
         last = f"{r.status_code}: {r.text[:300]}"
         if r.status_code in (429, 500, 502, 503, 504):
-            time.sleep(min(30, 3 * (attempt + 1) ** 1.5)); continue
+            if attempt + 1 < attempts: time.sleep(min(30, 3 * (attempt + 1) ** 1.5))
+            continue
         break
-    raise LLMError(last or "unknown LLM error")
+    raise LLMError(last or "unknown LLM error", status=_status(last))
 
 # ---------- openai-compatible (groq, openrouter, ollama) ----------
 
+# OpenAI-compatible providers (all have a free tier; limits and model names change, so every model is overridable with ONE_<NAME>_MODEL).
+# Defaults for cerebras, mistral and together are UNTESTED here (no key was available when written).
+OA = {"groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
+      "cerebras": ("https://api.cerebras.ai/v1", "gpt-oss-120b"),
+      "mistral": ("https://api.mistral.ai/v1", "mistral-small-latest"),
+      "openrouter": ("https://openrouter.ai/api/v1", "meta-llama/llama-3.3-70b-instruct:free"),
+      "together": ("https://api.together.xyz/v1", "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free")}
+DEFAULT_ORDER = ["gemini", "groq", "cerebras", "mistral", "openrouter", "together"]
+
+def keys(name):
+    """API keys for a provider, in order, from NAME_API_KEY, NAME_API_KEYS (comma separated) and NAME_API_KEY_FILES (comma separated paths).
+    Keys are only ever held in memory: they are never written to the replay cache, the audit log or an error message."""
+    n = name.upper(); out = []
+    def add(v):
+        v = (v or "").strip()
+        if v and v not in out: out.append(v)
+    add(os.environ.get(f"{n}_API_KEY"))
+    for v in (os.environ.get(f"{n}_API_KEYS") or "").split(","): add(v)
+    for f in (os.environ.get(f"{n}_API_KEY_FILES") or "").split(","):
+        if f.strip():
+            try: add(Path(f.strip()).read_text())
+            except OSError: pass
+    if name == "gemini": add(config.API_KEY)
+    return out
+
 def _oa_settings(prov):
-    if prov == "groq":
-        return ("https://api.groq.com/openai/v1", os.environ.get("GROQ_API_KEY", ""),
-                os.environ.get("ONE_GROQ_MODEL", "openai/gpt-oss-120b"))
-    if prov == "openrouter":
-        return ("https://openrouter.ai/api/v1", os.environ.get("OPENROUTER_API_KEY", ""),
-                os.environ.get("ONE_OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"))
-    return (os.environ.get("ONE_OLLAMA_HOST", "http://localhost:11434") + "/v1", "ollama",
-            os.environ.get("ONE_OLLAMA_MODEL", "llama3.1"))
+    if prov == "ollama":
+        return (os.environ.get("ONE_OLLAMA_HOST", "http://localhost:11434") + "/v1", "ollama", os.environ.get("ONE_OLLAMA_MODEL", "llama3.1"))
+    base, model = OA[prov]
+    return (os.environ.get(f"ONE_{prov.upper()}_BASE", base), (keys(prov) or [""])[0], os.environ.get(f"ONE_{prov.upper()}_MODEL", model))
 
 def _to_messages(body):
     msgs = []
@@ -164,14 +191,14 @@ def _from_openai(j):
             "usageMetadata": {"promptTokenCount": (j.get("usage") or {}).get("prompt_tokens", 0),
                               "candidatesTokenCount": (j.get("usage") or {}).get("completion_tokens", 0)}}
 
-def _post_openai(prov, body, timeout=120):
-    base, key, model = _oa_settings(prov)
+def _post_openai(prov, body, timeout=120, key=None, attempts=14):
+    base, key0, model = _oa_settings(prov); key = key or key0
     payload = {"model": model, "messages": _to_messages(body), "temperature": (body.get("generationConfig") or {}).get("temperature", 0.2)}
     tools = _to_tools(body)
     if tools: payload["tools"] = tools; payload["tool_choice"] = "required" if (body.get("toolConfig") or {}).get("functionCallingConfig", {}).get("mode") == "ANY" else "auto"
     headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
     last = None
-    for attempt in range(14):
+    for attempt in range(attempts):
         t0 = time.time()
         try:
             r = requests.post(base + "/chat/completions", json=payload, headers=headers, timeout=timeout)
@@ -187,27 +214,53 @@ def _post_openai(prov, body, timeout=120):
             payload["temperature"] = min(1.0, payload["temperature"] + 0.2); continue   # model wrote prose instead of a call: ask again
         if r.status_code in (429, 500, 502, 503, 504):
             m = re.search(r"try again in ([0-9.]+)s", r.text)
-            time.sleep(min(60, float(m.group(1)) + 1) if m else min(30, 3 * (attempt + 1) ** 1.5)); continue
+            if attempt + 1 < attempts: time.sleep(min(60, float(m.group(1)) + 1) if m else min(30, 3 * (attempt + 1) ** 1.5))
+            continue
         break
-    raise LLMError(f"{prov}: {last or 'unknown LLM error'}")
+    raise LLMError(f"{prov}: {last or 'unknown LLM error'}", status=_status(last))
 
 # ---------- entry points ----------
+
+_cool = {}      # (provider, key index) -> time until which it is skipped after a rate limit or auth failure
+_last_good = {}
+
+def chain():
+    """The ordered (provider, key index) list to try. ONE_PROVIDER pins one provider (its keys still rotate). ONE_PROVIDERS="gemini,groq,..."
+    sets the order. With neither, every provider that has a key is used in DEFAULT_ORDER, then local ollama if nothing has a key."""
+    pin = (os.environ.get("ONE_PROVIDER") or "").strip().lower()
+    names = [pin] if pin else [x.strip().lower() for x in (os.environ.get("ONE_PROVIDERS") or "").split(",") if x.strip()] or [n for n in DEFAULT_ORDER if keys(n)] or ["ollama"]
+    out = []
+    for n in names:
+        ks = keys(n) if n != "ollama" else [""]
+        out += [(n, i) for i in range(max(1, len(ks)))]
+    return out
+
+def _try(prov, i, body, attempts):
+    ks = keys(prov) if prov != "ollama" else [""]; k = ks[i] if ks else None
+    if prov == "gemini":
+        try: return _post_gemini(config.MODEL, body, key=k, attempts=attempts)
+        except LLMError:
+            if config.FALLBACK_MODEL and config.FALLBACK_MODEL != config.MODEL: return _post_gemini(config.FALLBACK_MODEL, body, key=k, attempts=attempts)
+            raise
+    return _post_openai(prov, body, key=k, attempts=attempts)
 
 def call(body):
     prov = provider()
     if prov == "offline": return _replay(body)
     if os.environ.get("ONE_RECORD") == "1" and _key(body) in _load_cache(): return _load_cache()[_key(body)]  # resume recording without re-spending calls
-    if prov == "gemini":
-        try:
-            j = _post_gemini(config.MODEL, body)
-        except LLMError:
-            if config.FALLBACK_MODEL and config.FALLBACK_MODEL != config.MODEL:
-                j = _post_gemini(config.FALLBACK_MODEL, body)
-            else: raise
-    else:
-        j = _post_openai(prov, body)
-    _record(body, j)
-    return j
+    ch = chain(); errors = []
+    for sweep in range(3):                          # sweep 1 and 2 move on at the first rate limit; sweep 3 waits it out
+        for prov, i in ch:
+            if len(ch) > 1 and sweep < 2 and _cool.get((prov, i), 0) > time.time(): continue
+            try:
+                j = _try(prov, i, body, attempts=2 if len(ch) > 1 and sweep < 2 else 6)
+                _record(body, j); _last_good["last"] = f"{prov}#{i + 1}"; return j
+            except LLMError as e:
+                errors.append(f"{prov}#{i + 1}: {str(e)[:120]}")      # provider and key NUMBER only, never the key
+                if e.status in (401, 403, 429) or "rate" in str(e).lower(): _cool[(prov, i)] = time.time() + (3600 if e.status in (401, 403) else 60)
+        if len(ch) == 1 and sweep == 0: break
+        time.sleep(5 if sweep == 0 else 20)
+    raise LLMError("all providers failed: " + " | ".join(errors[-6:]))
 
 def step(system, contents, tool_decls, temperature=0.2):
     """One agent turn. Returns the raw model content (parts kept verbatim incl. thought signatures)."""

@@ -82,3 +82,29 @@ def test_document_reader_and_weather_with_a_stubbed_service():
         w = weather.site_weather(latitude=20.3, longitude=85.8, days=2)
     assert w["flagged_days"] == ["2027-02-01", "2027-02-02"] and w["days"][1]["flags"] == ["high gusts", "freezing"] and w["thresholds_assumed"]
     assert weather.site_weather()["needs_human"]          # no place given: asks, does not assume
+
+def test_provider_chain_rotates_keys_then_providers_and_never_leaks_a_key():
+    import os
+    from unittest import mock
+    from one import llm
+    env = {"GEMINI_API_KEYS": "g-secret-1,g-secret-2", "GROQ_API_KEY": "q-secret-1", "CEREBRAS_API_KEYS": "c-secret-1"}
+    with mock.patch.dict(os.environ, env, clear=False):
+        os.environ.pop("ONE_PROVIDER", None); os.environ.pop("ONE_PROVIDERS", None); os.environ.pop("ONE_OFFLINE", None)
+        llm._cool.clear()
+        assert llm.chain() == [("gemini", 0), ("gemini", 1), ("groq", 0), ("cerebras", 0)] or llm.chain()[:2] == [("gemini", 0), ("gemini", 1)]
+        calls = []
+        def fake(prov, i, body, attempts):
+            calls.append((prov, i))
+            if (prov, i) in [("gemini", 0), ("gemini", 1)]: raise llm.LLMError("429: quota", status=429)
+            return {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}
+        with mock.patch.object(llm, "_try", fake), mock.patch.object(llm.time, "sleep"):
+            j = llm.call({"contents": []})
+        assert j["candidates"] and calls[:3] == [("gemini", 0), ("gemini", 1), ("groq", 0)]
+        assert llm._cool[("gemini", 0)] > 0                               # rate-limited key is skipped for a while
+        with mock.patch.object(llm, "_try", side_effect=llm.LLMError("401: bad key", status=401)), mock.patch.object(llm.time, "sleep"):
+            try: llm.call({"contents": []}); assert False
+            except llm.LLMError as e: assert "secret" not in str(e) and "all providers failed" in str(e)
+    os.environ["ONE_PROVIDERS"] = "mistral,groq"
+    try:
+        with mock.patch.dict(os.environ, {"MISTRAL_API_KEY": "m-1", "GROQ_API_KEY": "q-1"}): assert llm.chain() == [("mistral", 0), ("groq", 0)]
+    finally: del os.environ["ONE_PROVIDERS"]
