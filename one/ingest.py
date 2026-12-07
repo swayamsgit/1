@@ -35,7 +35,8 @@ def _parse_dates(values):
     monthfirst_proof = any(int(m.group(2)) > 12 for m in nums)
     note = None
     if nums and not dayfirst and not monthfirst_proof and any(int(m.group(1)) != int(m.group(2)) for m in nums):
-        note = "dates like 03/04/2027 are ambiguous; read as month/day/year. Check the day and month order."
+        ex = next(m.group(0) for m in nums if int(m.group(1)) != int(m.group(2)))
+        note = f"dates like {ex} are ambiguous; read as month/day/year. Check the day and month order."
     def parse(v):
         v = (v or "").strip()
         if not v: return ""
@@ -78,7 +79,9 @@ def normalize(text):
             if row["id"] in seen: raise ValueError(f"duplicate id {row['id']}")
             seen.add(row["id"])
             for f in ("due_date", "submitted_date", "expected_resubmit"):
-                if f in row: row[f] = parse(row[f])
+                if f in row:
+                    try: row[f] = parse(row[f])
+                    except ValueError as e: raise ValueError(f"{f.replace('_', ' ')} '{row[f]}' is not a valid date ({e})")
             if not row["due_date"]: raise ValueError("no due date")
             st = STATUS.get(_key(row["status"]))
             if st is None: warnings.append(f"row {n}: status '{row['status']}' is not a known status; kept as written"); st = row["status"]
@@ -91,4 +94,5 @@ def normalize(text):
             rows.append(row)
         except ValueError as e:
             rejected.append({"row": n, "reason": str(e)})
+    if not raw: warnings.append("the file has a header but no data rows")
     return {"rows": rows, "rejected": rejected, "warnings": list(dict.fromkeys(warnings))}

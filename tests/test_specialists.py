@@ -103,6 +103,18 @@ def test_ingest_reads_a_foreign_export_and_reports_what_it_assumed():
     w = " | ".join(r["warnings"]); assert "Unknown Mech Ltd" in w and "Weird Status" in w and "month/day/year" not in w
     assert "error" in ingest.normalize("foo,bar\n1,2\n") and "could not find columns" in ingest.normalize("foo,bar\n1,2\n")["error"]
 
+def test_ingest_edge_cases():
+    from one import ingest
+    setup(); h = "id,package,title,vendor,due,status\n"
+    assert ingest.normalize("")["error"] == "empty file"
+    assert any("no data rows" in w for w in ingest.normalize(h)["warnings"])
+    r = ingest.normalize(h + "S-1,HVAC,Chiller,Corvid Air Handling,31/02/2027,open\n")
+    assert not r["rows"] and "not a valid date" in r["rejected"][0]["reason"] and "31/02/2027" in r["rejected"][0]["reason"]
+    r = ingest.normalize("id;package;title;vendor;due;status\nS-1;HVAC;\"Chiller; 2 units\";Corvid Air Handling;1/2/2027;open\n")
+    assert r["rows"][0]["title"] == "Chiller; 2 units" and any("1/2/2027" in w for w in r["warnings"])
+    r = ingest.normalize(h + "S-1,HVAC,x,Corvid Air Handling,13/02/2027,open\n")
+    assert r["rows"][0]["due_date"] == "2027-02-13" and not any("ambiguous" in w for w in r["warnings"])
+
 def test_third_project_warehouse_in_a_subprocess():
     """A third made-up project (warehouse). Run in a subprocess because ONE_DATA is read at import time."""
     import subprocess
