@@ -5,7 +5,7 @@ Run:  python -m one.mcp_server            (stdio)
 All outputs are structured JSON with sources and confidence."""
 import json, sys, time
 from mcp.server.fastmcp import FastMCP
-from . import agent, store, specialists, linking, forecast, conductor, site_intake as _si
+from . import agent, store, specialists, linking, forecast, conductor, changes, site_intake as _si
 
 mcp = FastMCP("one", host="0.0.0.0", port=8765)
 
@@ -99,6 +99,11 @@ def ask_assistant(question: str) -> dict:
 def review_package(package: str = "switchgear", order_by: str = "", budget_usd: float | None = None) -> dict:
     """Conduct the specialists for one procurement package (bid levelling, spec compliance, delivery forecast) and check their outputs against each other and against the order-by date and budget. Reports disagreements instead of smoothing them over. Never awards anything: it always asks a person."""
     return conductor.review_package(package, order_by or None, budget_usd, store.today())
+
+@mcp.tool()
+def what_changed(label: str = "default") -> dict:
+    """What changed in the submittal log, purchase orders, documents and inbox since the last time this label looked (first call saves a baseline). Reports date slips, price moves, new documents and emails with their sources and which specialist to re-run. Read-only; a slip or price move is handed to a person."""
+    return changes.what_changed(label, store.today())
 
 @mcp.tool()
 def public_holidays(country: str, year: int = 0, start: str = "", end: str = "") -> dict:

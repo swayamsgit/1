@@ -173,3 +173,26 @@ def test_conductor_checks_specialists_against_each_other_and_never_awards():
     assert by == {"Lakeside Elevator Corp (synthetic)": "meets the date", "Birch Lifts": "meets the date"}   # 30 and 24 weeks from 2027-01-18 are before 2027-09-01
     assert "Do not pick on price alone" in r["recommendation"] and r["sources"] and all(c["sources"] for c in r["checks"])
     assert conductor.review_package("nonexistent-package")["needs_human"]
+
+
+def test_what_changed_reports_slips_price_moves_and_new_documents_and_survives_a_restart():
+    from unittest import mock
+    from one import changes, world, store
+    setup()
+    base = changes.what_changed("t", date(2027, 2, 1))
+    assert base["baseline"] and base["changes"] == [] and schema.validate(base) == []
+    again = changes.what_changed("t", date(2027, 2, 2), save=False)
+    assert again["baseline"] is False and again["changes"] == []                  # nothing moved: nothing reported
+    real = world.pos()
+    moved = [dict(r) for r in real]
+    moved[0]["promised_delivery"] = "2027-11-01"; moved[0]["amount_usd_synthetic"] = str(float(moved[0]["amount_usd_synthetic"]) * 1.1)
+    with mock.patch.object(world, "pos", return_value=moved), mock.patch.object(changes, "_state", wraps=changes._state):
+        r = changes.what_changed("t", date(2027, 2, 9))
+    kinds = {(c.get("field"), c["severity"]) for c in r["changes"]}
+    assert ("promised_delivery", "slip") in kinds and ("amount_usd_synthetic", "price change") in kinds
+    slip = next(c for c in r["changes"] if c.get("field") == "promised_delivery")
+    assert slip["days"] > 0 and slip["source"].startswith("purchase_orders.csv#") and slip["rerun"]
+    assert r["needs_human"] and r["since"] == "2027-02-01" and schema.validate(r) == []
+    store.x("INSERT INTO edits(job_id, table_name, row_id, field, old, new, evidence, ts) VALUES ('j','submittals','H-1','status','Not submitted','Under review','mail#x',0)")
+    r2 = changes.what_changed("t", date(2027, 2, 10))
+    assert any(c.get("field") == "status" and c["id"] == "H-1" for c in r2["changes"])
