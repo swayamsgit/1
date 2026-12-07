@@ -116,3 +116,18 @@ def test_openrouter_refuses_a_paid_model():
     with mock.patch.dict(os.environ, {"ONE_OPENROUTER_MODEL": "openai/gpt-4o"}):
         try: llm._post_openai("openrouter", {"contents": []}, key="k", attempts=1); assert False
         except llm.LLMError as e: assert "not a ':free' model" in str(e)
+
+
+def test_strict_openai_compatible_messages_and_malformed_findings():
+    from one import llm, assistant
+    body = {"systemInstruction": {"parts": [{"text": "sys"}]},
+            "contents": [{"role": "user", "parts": [{"text": "job"}]},
+                         {"role": "model", "parts": [{"functionCall": {"name": "t", "args": {}}}]},
+                         {"role": "user", "parts": [{"functionResponse": {"name": "t", "response": {"r": 1}}}]}]}
+    msgs = llm._to_messages(body)
+    # strict APIs (Cohere) reject any message with empty content and no tool calls
+    assert all(m.get("content") or m.get("tool_calls") for m in msgs), msgs
+    assert msgs[-1]["role"] == "tool"
+    out = assistant._finish({"summary": "s", "findings": ["a bare string", {"claim": "c", "sources": []}], "confidence": 0.9}, set(), [], dict(llm.USAGE))
+    assert out["needs_human"] and out["confidence"] <= 0.5
+    assert all(not f["verified"] for f in out["findings"])
