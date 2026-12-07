@@ -151,3 +151,25 @@ def test_exports_ics_xlsx_roundtrip_and_eml():
 
 def world_subs():
     from one import world; return world.submittals()
+
+
+def test_conductor_checks_specialists_against_each_other_and_never_awards():
+    import datetime as dt
+    from one import conductor
+    bids = {"bidders": [
+        {"name": "Lakeside Elevator Corp (synthetic)", "base_price_usd": 900000, "delivery_weeks": 30, "exclusions": ["freight", "seismic"], "confidence": 1.0},
+        {"name": "Birch Lifts", "base_price_usd": 700000, "delivery_weeks": 24, "exclusions": ["a", "b", "c", "d", "e"], "confidence": 1.0}],
+        "sources": ["docs/BID_elevators_lakeside.txt", "docs/BID_elevators_birch.txt"], "confidence": 1.0, "needs_human": False}
+    comp = {"items": [{"requirement": "Short-circuit: 65 kA minimum", "status": "deviates", "sources": ["docs/H-1_datasheet.txt", "specs/26_13_13.txt"]}], "sources": ["specs/26_13_13.txt"], "confidence": 0.9, "needs_human": False}
+    def no_doc(sid):
+        if sid == "H-1": return comp
+        return {"error": "no supplier document on file", "needs_human": True, "confidence": 0.0}
+    fc = {"ranked": [{"submittal_id": "H-1", "package": "Passenger Elevators", "status": "AT RISK", "delivery": {"likely": "2027-09-07"}, "float_days": {"likely": -8, "worst": -74, "best": 20}, "sources": ["submittals.csv#H-1"]}], "sources": ["schedule.csv#A210"], "confidence": 0.7, "needs_human": False}
+    r = conductor.review_package("elevators", "2027-09-01", 500000, dt.date(2027, 1, 18), run={"bids": lambda k: bids, "compliance": no_doc, "forecast": lambda t: fc})
+    assert r["needs_human"] and r["decision_needed_from_person"] and not r["failed_steps"]      # missing datasheets are skipped, not failures
+    kinds = " | ".join(d["what"] for d in r["disagreements"])
+    assert "no bid is within the budget" in kinds and "most exclusions" in kinds and "PO is USD" in kinds
+    by = {c["bidder"]: c["result"] for c in r["checks"] if c["check"] == "delivery date"}
+    assert by == {"Lakeside Elevator Corp (synthetic)": "meets the date", "Birch Lifts": "meets the date"}   # 30 and 24 weeks from 2027-01-18 are before 2027-09-01
+    assert "Do not pick on price alone" in r["recommendation"] and r["sources"] and all(c["sources"] for c in r["checks"])
+    assert conductor.review_package("nonexistent-package")["needs_human"]

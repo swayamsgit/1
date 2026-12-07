@@ -4,7 +4,7 @@ from pathlib import Path
 from fastapi import FastAPI, Body
 from fastapi.responses import HTMLResponse, JSONResponse
 import base64, tempfile, os
-from . import agent, store, config, llm, whatsapp, telegram, extras, exports, assistant, linking, forecast, site_intake
+from . import agent, store, config, llm, whatsapp, telegram, extras, exports, assistant, linking, forecast, conductor, site_intake
 
 app = FastAPI(title="1")
 app.include_router(whatsapp.router)
@@ -68,6 +68,9 @@ def reset(): store.reset(True); return {"ok": True}
 
 @app.get("/api/specialists/link_records")
 def sp_link(): return {"packages": linking.link_packages(), "vendors": linking.link_vendors()}
+
+@app.get("/api/specialists/review_package")
+def sp_review(package: str = "switchgear", order_by: str = "", budget_usd: float | None = None): return conductor.review_package(package, order_by or None, budget_usd, store.today())
 
 @app.get("/api/specialists/forecast_delivery")
 def sp_forecast(): return forecast.forecast_delivery(store.today())

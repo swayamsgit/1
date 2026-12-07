@@ -5,7 +5,7 @@ Run:  python -m one.mcp_server            (stdio)
 All outputs are structured JSON with sources and confidence."""
 import json, sys, time
 from mcp.server.fastmcp import FastMCP
-from . import agent, store, specialists, linking, forecast, site_intake as _si
+from . import agent, store, specialists, linking, forecast, conductor, site_intake as _si
 
 mcp = FastMCP("one", host="0.0.0.0", port=8765)
 
@@ -94,6 +94,11 @@ def ask_assistant(question: str) -> dict:
     """Ask the 1 assistant a question about the project. It calls the read-only tools and specialists, cites sources, flags needs_human, and cannot write or send. Needs a live model key (or a recorded example question offline)."""
     from . import assistant
     return assistant.ask(question)
+
+@mcp.tool()
+def review_package(package: str = "switchgear", order_by: str = "", budget_usd: float | None = None) -> dict:
+    """Conduct the specialists for one procurement package (bid levelling, spec compliance, delivery forecast) and check their outputs against each other and against the order-by date and budget. Reports disagreements instead of smoothing them over. Never awards anything: it always asks a person."""
+    return conductor.review_package(package, order_by or None, budget_usd, store.today())
 
 @mcp.tool()
 def public_holidays(country: str, year: int = 0, start: str = "", end: str = "") -> dict:
