@@ -80,6 +80,10 @@ def sp_brief(label: str = "morning"):
 def sp_exp(delay_cost_per_day: float | None = None):
     from . import exposure as _e
     return _e.po_exposure(store.today(), delay_cost_per_day)
+@app.get("/api/specialists/draft_rfi")
+def sp_rfi(submittal_id: str, respond_by: str = ""):
+    from . import rfi as _r
+    return _r.draft_rfi(submittal_id, None, respond_by or None)
 @app.get("/api/specialists/audit_package")
 def sp_audit(package: str = "switchgear", order_by: str = "", budget_usd: float | None = None):
     from . import audit as _a

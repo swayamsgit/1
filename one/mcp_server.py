@@ -5,7 +5,7 @@ Run:  python -m one.mcp_server            (stdio)
 All outputs are structured JSON with sources and confidence."""
 import json, sys, time
 from mcp.server.fastmcp import FastMCP
-from . import agent, store, specialists, linking, forecast, conductor, changes, brief as _brief, exposure as _exp, audit as _audit, site_intake as _si
+from . import agent, store, specialists, linking, forecast, conductor, changes, brief as _brief, exposure as _exp, rfi as _rfi, audit as _audit, site_intake as _si
 
 mcp = FastMCP("one", host="0.0.0.0", port=8765)
 
@@ -114,6 +114,11 @@ def morning_brief(label: str = "morning") -> dict:
 def po_exposure(delay_cost_per_day: float | None = None) -> dict:
     """Committed PO money sitting on packages the forecast says will miss their need-by date, with days late (likely and worst). Prices the delay only if delay_cost_per_day is given; none is assumed."""
     return _exp.po_exposure(store.today(), delay_cost_per_day)
+
+@mcp.tool()
+def draft_rfi(submittal_id: str, respond_by: str = "") -> dict:
+    """Draft (never send) a clarification letter to the supplier from the verified spec deviations of one submittal, quoting spec and supplier text verbatim. A person sets the date and approves sending."""
+    return _rfi.draft_rfi(submittal_id, None, respond_by or None)
 
 @mcp.tool()
 def what_changed(label: str = "default") -> dict:

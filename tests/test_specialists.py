@@ -226,3 +226,17 @@ def test_po_exposure_unpriced_and_priced():
     assert a["committed_on_at_risk_usd"] == sum(r["committed_usd"] for r in a["at_risk_pos"])
     b = exposure.po_exposure(delay_cost_per_day=1000)
     assert b["delay_cost_likely_usd"] == sum(r["days_late_likely"] for r in b["at_risk_pos"]) * 1000
+
+
+def test_draft_rfi_uses_verified_deviations_only():
+    from one import rfi, world
+    sid = world.submittals()[0]["id"]
+    comp = {"items": [{"requirement": "Short-circuit rating", "status": "deviates", "spec_quote": "65 kA", "supplier_quote": "42 kA", "confidence": 0.9},
+                      {"requirement": "Paint", "status": "complies", "spec_quote": "ANSI 61", "supplier_quote": "ANSI 61", "confidence": 0.9}],
+            "sources": ["submittals.csv#S-002"], "confidence": 0.9}
+    r = rfi.draft_rfi(sid, comp)
+    assert r["points"] == 1 and "65 kA" in r["draft"] and "42 kA" in r["draft"] and "Paint" not in r["draft"]
+    assert r["sent"] is False and r["needs_human"] and "[to be set by the reviewer]" in r["draft"]
+    none = rfi.draft_rfi(sid, {"items": [], "sources": ["x"], "confidence": 0.9})
+    assert none["draft"] is None
+    assert "error" in rfi.draft_rfi("S-NOPE", comp)
