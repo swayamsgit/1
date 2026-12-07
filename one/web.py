@@ -72,6 +72,10 @@ def sp_link(): return {"packages": linking.link_packages(), "vendors": linking.l
 @app.get("/api/specialists/what_changed")
 def sp_changed(label: str = "default"): return changes.what_changed(label, store.today())
 
+@app.get("/api/specialists/audit_package")
+def sp_audit(package: str = "switchgear", order_by: str = "", budget_usd: float | None = None):
+    from . import audit as _a
+    return _a.audited(conductor.review_package(package, order_by or None, budget_usd, store.today()))
 @app.get("/api/specialists/review_package")
 def sp_review(package: str = "switchgear", order_by: str = "", budget_usd: float | None = None): return conductor.review_package(package, order_by or None, budget_usd, store.today())
 

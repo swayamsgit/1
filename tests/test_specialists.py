@@ -196,3 +196,16 @@ def test_what_changed_reports_slips_price_moves_and_new_documents_and_survives_a
     store.x("INSERT INTO edits(job_id, table_name, row_id, field, old, new, evidence, ts) VALUES ('j','submittals','H-1','status','Not submitted','Under review','mail#x',0)")
     r2 = changes.what_changed("t", date(2027, 2, 10))
     assert any(c.get("field") == "status" and c["id"] == "H-1" for c in r2["changes"])
+
+
+def test_audit_flags_bad_sources_and_unsupported_amounts():
+    from one import audit
+    good = {"sources": ["purchase_orders.csv"], "confidence": 0.9, "needs_human": False}
+    assert audit.audit(good)["unresolved_sources"] == []
+    bad = {"sources": ["nope.csv#X9", "docs/BID_switchgear_halden.txt#L9999"], "confidence": 0.9, "needs_human": False, "note": "costs $987,654,321 on 2031-01-01"}
+    a = audit.audited(bad)
+    assert a["needs_human"] is True
+    assert len(a["audit"]["unresolved_sources"]) == 2
+    assert 987654321.0 in a["audit"]["amounts_not_found_in_sources"]
+    low = audit.audited({"sources": ["purchase_orders.csv"], "confidence": 0.3, "needs_human": False})
+    assert low["needs_human"] is True
