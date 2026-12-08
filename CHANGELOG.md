@@ -3,6 +3,7 @@
 Newest first. Every entry is in the repo history.
 
 ## Overnight build (Dec 8)
+- JUDGES.md mentions Explain forecast.
 - Console: Explain forecast box.
 - `explain_forecast`: step-by-step walk through one forecast item and the latest date it can be approved to still be on time (code only).
 - Site try-me: a scripted answer about the newer tools.
