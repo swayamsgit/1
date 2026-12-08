@@ -145,3 +145,8 @@ footer{padding:14px 6vw;border-top:1px solid #12143a;position:relative}
 .g3 article{padding:24px}.g3 h3{font:700 15px/1.2 SY;text-transform:uppercase;margin:0 0 10px;letter-spacing:-.01em}.g3 p{font-size:14px;line-height:1.6;color:#aab0e6}
 @media(max-width:1000px){.g3{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.g3{grid-template-columns:1fr}}
+/* keep the page and the fixed Try 1 button inside the screen on narrow phones */
+html,body{max-width:100%;overflow-x:hidden}
+#chatwrap{max-width:calc(100vw - 24px);left:auto}
+#chatfab{max-width:100%}
+@media(max-width:600px){.code{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}.code,.code *{white-space:pre-wrap;word-break:break-word}#hud{max-width:calc(100vw - 24px)}}
