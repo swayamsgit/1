@@ -41,3 +41,7 @@ Honest notes:
 | weather with no site | asks for a location, does not call the weather tool with a guessed place |
 
 Notes: the citation check marked a claim "unverified" when the model cited a row for a record that does not exist (S-999); that is the intended behaviour. Eight cases is a small test. Answers vary between runs on the free tier.
+
+## New code-only specialists on a third project
+
+`tests/test_specialists.py` runs `morning_brief`, `po_exposure` and `audit` on the warehouse fixture: the result envelopes validate, the exposure total equals the sum of its rows, a second brief reports no change, and every cited source resolves. This is a consistency check on made-up data, not a measure of accuracy on real projects. `review_package` and `draft_rfi` need a model for the bid and compliance reading and are tested with stubbed specialists.

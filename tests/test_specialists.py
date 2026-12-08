@@ -240,3 +240,17 @@ def test_draft_rfi_uses_verified_deviations_only():
     none = rfi.draft_rfi(sid, {"items": [], "sources": ["x"], "confidence": 0.9})
     assert none["draft"] is None
     assert "error" in rfi.draft_rfi("S-NOPE", comp)
+
+
+def test_new_code_specialists_on_the_warehouse_project():
+    """brief, exposure and audit on a project they were not written for (subprocess: ONE_DATA is read at import)."""
+    import subprocess
+    code = ("import sys, json; sys.path.insert(0, '.')\n"
+            "from datetime import date\nfrom one import store, brief, exposure, audit, schema, changes\nstore.reset(True)\n"
+            "b = brief.morning_brief(date(2027, 4, 1), 'w'); b2 = brief.morning_brief(date(2027, 4, 1), 'w')\n"
+            "e = exposure.po_exposure(date(2027, 4, 1)); a = audit.audit(e)\n"
+            "print(json.dumps({'b': schema.validate(b), 'b2': b2['text'].split('\\n')[0], 'e': schema.validate(e), 'tot': e['committed_on_at_risk_usd'], 'sumrows': sum(r['committed_usd'] for r in e['at_risk_pos']), 'bad': len(a['unresolved_sources'])}))")
+    env = dict(os.environ, ONE_DATA=str(ROOT / "tests" / "fixtures" / "warehouse"), ONE_DB=d + "/w2.db", ONE_LOG=d + "/w2.jsonl")
+    out = json.loads(subprocess.run([sys.executable, "-c", code], cwd=str(ROOT), env=env, capture_output=True, text=True, check=True).stdout)
+    assert out["b"] == [] and out["e"] == [] and out["tot"] == out["sumrows"] and out["b2"].startswith("Nothing changed")
+    assert out["bad"] == 0
