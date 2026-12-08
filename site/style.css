@@ -150,3 +150,8 @@ html,body{max-width:100%;overflow-x:hidden}
 #chatwrap{max-width:calc(100vw - 24px);left:auto}
 #chatfab{max-width:100%}
 @media(max-width:600px){.code{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}.code,.code *{white-space:pre-wrap;word-break:break-word}#hud{max-width:calc(100vw - 24px)}}
+/* Try 1 always inside the visible edge, any width or zoom */
+#chatwrap{right:max(18px,env(safe-area-inset-right,0px) + 12px);bottom:max(18px,env(safe-area-inset-bottom,0px) + 12px);width:auto;inset-inline-start:auto}
+#chatfab{white-space:nowrap;box-sizing:border-box}
+#chat{max-width:calc(100vw - 24px)}
+html{width:100%;overflow-x:clip}
