@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1 | a superintelligent agent for construction</title>
-<meta name="description" content="1 is a superintelligent agent for construction. Hand it a job in plain English: it plans, conducts specialist agents, asks before anything irreversible, logs everything, and keeps going for days.">
+<meta name="description" content="1 is a superintelligent agent for construction. Hand it a job in plain English: it plans, conducts specialist agents, asks before anything irreversible, logs everything, and carries a job across simulated days.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="stylesheet" href="style.css"></head><body>
 <div id="prog"></div>
 <div id="bgfx"></div><div id="spot"></div>
@@ -10,7 +10,7 @@
 <div id="s0" class="scene"><h1>A superintelligent agent<br>for construction.</h1><p>Hand it a job in plain English: it plans, reads the project, conducts its specialists, and asks a human before anything irreversible.</p><a class="pill" href="#demo">See it work</a></div>
 <div id="s1" class="scene glass"><div class="lab" style="margin-bottom:8px">Audit log / replay</div><div id="log"></div></div>
 <div id="cols" class="scene glass"><div class="lab">7-day run</div><div class="r" id="colbars"></div><div class="d"><span>D0</span><span>D1</span><span>D2</span><span>D3</span><span>D4</span><span>D5</span><span>D7</span></div></div>
-<div id="s2" class="scene"><div class="lab" style="margin-bottom:18px">Hand it the job</div><h2>Every action logged.<br>Nothing sent unasked.</h2><p>Specialists for submittals, specs, bids and delivery risk. Runs for days, resumes after a restart, and answers for every action in the log.</p><div class="row"><a class="pill" href="https://github.com/swayamsgit/1">View on GitHub</a><a class="pill g" href="#demo">Watch the run</a></div></div>
+<div id="s2" class="scene"><div class="lab" style="margin-bottom:18px">Hand it the job</div><h2>Every action logged.<br>Nothing sent unasked.</h2><p>Specialists for submittals, specs, bids and delivery risk. Carries a job across simulated days, resumes after a restart, and answers for every action in the log.</p><div class="row"><a class="pill" href="https://github.com/swayamsgit/1">View on GitHub</a><a class="pill g" href="#demo">Watch the run</a></div></div>
 <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
 <div id="cap">scroll</div>
 </div></div>
@@ -43,7 +43,7 @@
 <article class="glass rv"><canvas class="ic" data-k="2"></canvas><h3>Bid leveling</h3><p>A common scope matrix with hidden exclusions surfaced. A price appears only if it literally appears in the bid.</p></article>
 <article class="glass rv"><canvas class="ic" data-k="3"></canvas><h3>Delivery risk</h3><p>Ranked by float: need-by date minus approval plus fabrication lead time. Dates come from code, not the model.</p></article>
 </div>
-<p class="sub rv" style="margin-top:34px">Three more specialists, added after the first submission. Standalone over MCP and the web API; not part of the recorded demo run.</p>
+<p class="sub rv" style="margin-top:34px">Three more specialists, added after the first submission. Standalone over MCP and the web API; not part of the recorded demo run. Newer tools, same rules (sources, confidence, a person decides): package review, what changed, morning brief, PO exposure, an RFI drafter that never sends, and a read-only assistant (&quot;Ask 1&quot;) in the console.</p>
 <div class="g3">
 <article class="glass rv"><h3>Record linking</h3><p>Matches a package to its PO and schedule activity, and a vendor to an email sender, by text similarity. Every link has a score and sources. Weak matches go to a human.</p></article>
 <article class="glass rv"><h3>Forecast ranges</h3><p>Early, likely and late delivery with a float range, not one date. The spread is a stated assumption, not fitted to history.</p></article>
@@ -76,9 +76,9 @@
 <section id="run" class="sec"><div class="lab rv">05 / Run it</div><h2 class="rv">Pick a provider.<br>Two need no key.</h2>
 <div class="g5" id="providers">
 <div class="glass p hot rv" data-p="Offline replay"><b>Offline replay</b><span>no key</span><p>One command replays both recorded jobs end to end: console, approvals, mailbox. Zero external calls.</p></div>
-<div class="glass p rv" data-p="Groq"><b>Groq</b><span>GROQ_API_KEY</span><p>Default live provider. Free tier available.</p></div>
-<div class="glass p rv" data-p="Gemini"><b>Gemini</b><span>GEMINI_API_KEY</span><p>Documented fallback. Free key from AI Studio.</p></div>
-<div class="glass p rv" data-p="OpenRouter"><b>OpenRouter</b><span>OPENROUTER_API_KEY</span><p>One key, many models, including free Llama and DeepSeek variants.</p></div>
+<div class="glass p rv" data-p="Groq"><b>Groq</b><span>GROQ_API_KEY</span><p>Free tier. Gemini is first in the default order when several keys are set; Groq is used next.</p></div>
+<div class="glass p rv" data-p="Gemini"><b>Gemini</b><span>GEMINI_API_KEY</span><p>First in the default order. Free key from AI Studio.</p></div>
+<div class="glass p rv" data-p="OpenRouter"><b>OpenRouter</b><span>OPENROUTER_API_KEY</span><p>One key. Only :free models are ever called. Cohere (free trial key) and Kilo (no key, opt-in) are also supported; see the README.</p></div>
 <div class="glass p rv" data-p="Ollama"><b>Ollama</b><span>no key</span><p>A fully local live run. Pull a model, point 1 at localhost:11434.</p></div>
 </div>
 <pre class="glass code rv"><span class="c" id="provnote"># offline replay selected</span>
@@ -100,7 +100,7 @@ python -m one.mcp_server</pre>
 <div id="cmsgs"></div>
 <div id="cchips"></div>
 <div class="cinput"><input id="cin" placeholder="Ask 1 anything" spellcheck="false"><button id="csend" aria-label="send">&#8594;</button></div>
-<a class="ctg" href="https://t.me/swayams_kaya_one_bot" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" height="13" fill="currentColor" style="flex:none"><path d="M9.04 15.37l-.38 5.32c.54 0 .78-.23 1.06-.5l2.55-2.44 5.28 3.87c.97.53 1.66.25 1.92-.9L22.9 3.35c.31-1.42-.51-1.98-1.46-1.63L2.4 9.63c-1.4.54-1.38 1.32-.24 1.67l4.86 1.52L18.3 5.9c.53-.35 1.01-.16.61.19L9.04 15.37z"/></svg>Try the 1 bot on Telegram</a><div class="cfoot" id="cfoot">scripted answers - live endpoint not connected</div>
+<a class="ctg" href="https://t.me/swayams_kaya_one_bot" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" height="13" fill="currentColor" style="flex:none"><path d="M9.04 15.37l-.38 5.32c.54 0 .78-.23 1.06-.5l2.55-2.44 5.28 3.87c.97.53 1.66.25 1.92-.9L22.9 3.35c.31-1.42-.51-1.98-1.46-1.63L2.4 9.63c-1.4.54-1.38 1.32-.24 1.67l4.86 1.52L18.3 5.9c.53-.35 1.01-.16.61.19L9.04 15.37z"/></svg>Telegram bot (answers only in its owner's chat)</a><div class="cfoot" id="cfoot">pre-written answers about this project; the real assistant is in the console</div>
 </div>
 <button id="chatfab" class="glass"><svg viewBox="0 0 120 120" height="24"><g stroke="#fff" stroke-width="8" stroke-linecap="round"><line x1="60" y1="60" x2="31" y2="31"/><line x1="60" y1="60" x2="89" y2="31"/><line x1="60" y1="60" x2="31" y2="89"/><line x1="60" y1="60" x2="89" y2="89"/></g><circle cx="60" cy="60" r="15" fill="#fff"/><circle cx="31" cy="31" r="8" fill="#8f9bff"/><circle cx="89" cy="31" r="8" fill="#8f9bff"/><circle cx="31" cy="89" r="8" fill="#8f9bff"/><circle cx="89" cy="89" r="8" fill="#8f9bff"/></svg><b>Try 1</b></button>
 </div>

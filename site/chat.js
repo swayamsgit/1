@@ -24,7 +24,7 @@ const KB=[
  [/(specialist|four)/i,"Submittal chasing, spec compliance, bid leveling and delivery risk. Each also runs standalone over MCP, so another agent can call it directly."],
  [/(standalone|mcp)/i,"Every specialist is also an MCP server. Run python -m one.mcp_server and any MCP-capable agent can call them one by one."],
  [/(offline|replay|no key)/i,"The offline replay needs no key at all: one command runs both recorded jobs end to end, console, approvals, mailbox. pip install -r requirements.txt, then the replay command from the README."],
- [/(provider|groq|gemini|openrouter|ollama|free|key)/i,"Five ways to run: offline replay and Ollama need no key, Groq is the default live provider (free tier), Gemini is the documented fallback, OpenRouter covers many models with one key."],
+ [/(provider|groq|gemini|openrouter|ollama|free|key)/i,"Five ways to run: offline replay and Ollama need no key, Gemini is first in the default order (free tier), then Groq, Cerebras, Cohere and OpenRouter (free models only) when you set their keys."],
  [/(crash|restart|resume)/i,"Kill the process mid-run and it resumes from SQLite. Idempotency keys mean it never repeats an action. On day 7 of the recorded run it does exactly that."],
  [/(day 7|7 days|week)/i,"Across the 7-day run it chased two late submittals, logged replies with citations, survived a kill-and-restart, and ended with 5 findings, 1 flagged needs_human, 3 emails sent, all approved by a human."],
  [/(live|real|fake|scripted)/i,"The on-page run replays the real recorded run, step for step. In this chat I answer as 1 through the live endpoint; if it is unreachable I fall back to scripted answers."],

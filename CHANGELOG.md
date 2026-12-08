@@ -3,6 +3,7 @@
 Newest first. Every entry is in the repo history.
 
 ## Overnight build (Dec 8)
+- Site copy: simulated-days wording, provider block matches the README, newer tools listed, try-me footer and Telegram label made honest. (Live site needs a redeploy of site/.)
 - Assistant answers are re-verified in code: a dollar amount in a finding that none of its cited files contains marks the finding unverified and hands off.
 - Job reports now end with an independent self-check of the findings: every cited source must resolve and every dollar amount in a statement must appear in a cited source. Report-only; the job and replay are unchanged.
 - The daily digest (console button, Telegram) now includes the morning brief: what changed since the last digest, items at risk, late submittals.

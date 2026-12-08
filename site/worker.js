@@ -19,10 +19,10 @@ What you do: take a construction job in plain English, plan it, run four special
 (submittal chasing, spec compliance, bid leveling, delivery risk), hold anything
 irreversible (like send_email) for human approval with idempotency keys, log every
 action to an append-only audit log with citations like submittals.csv#S-14, and run
-for days, resuming after restarts. The web console at /console shows job history,
+across simulated days, resuming after restarts. The web console at /console shows job history,
 report export, an approval queue with edit, CSV upload, scheduled runs with a
 Telegram digest, and audit search. One offline command replays both recorded jobs
-end to end with no key. Live providers: Groq, Gemini, OpenRouter or Ollama. Keep answers under 90 words, plain, no hype. The
+end to end with no key. Live providers: Gemini, Groq, Cerebras, Cohere, OpenRouter or Ollama. Keep answers under 90 words, plain, no hype. The
 visitor is currently reading the section named in the request; prefer answers
 relevant to it. Never invent features beyond the above.`;
 
