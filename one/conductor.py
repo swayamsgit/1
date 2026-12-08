@@ -17,6 +17,15 @@ def _match_rows(keyword):
     subs = [s for s in world.submittals() if k in s["package"].lower()]
     return pos, subs
 
+def _explain(d):
+    """Fixed wording (no model): why this disagreement matters and who has to decide. Never adds a fact, number or date."""
+    w = d.get("what", "") + " " + " ".join(d.get("between", []))
+    if "budget" in w: return {"why_it_matters": "Awarding any bid would exceed the budget given in the goal.", "decide": "Project manager or owner: raise the budget, rescope, or re-bid."}
+    if "not like-for-like" in w or "exclusions" in w: return {"why_it_matters": "The cheapest price may leave out scope the others include, so the ranking can reverse once exclusions are priced.", "decide": "Estimator: get the excluded items priced before comparing."}
+    if "PO " in w and "bid" in w: return {"why_it_matters": "The bid and the purchase order for the same vendor disagree, so one of them is wrong or the scope changed.", "decide": "Procurement: confirm with the vendor which figure or lead time stands."}
+    if "deviate" in w or "missing" in w: return {"why_it_matters": "The submitted product does not meet the spec as written; approving it as is would accept the deviation.", "decide": "Engineer of record: approve as noted, or reject and request a resubmittal (draft_rfi can draft the letter)."}
+    return {"why_it_matters": "Two results disagree.", "decide": "A person reviews the sources listed."}
+
 def review_package(keyword="switchgear", order_by=None, budget_usd=None, today=None, run=None):
     """run: optional dict of callables {"bids","compliance","forecast"} so tests can stub the specialists; defaults call the real ones."""
     today = today or dt.date.today()
@@ -89,6 +98,7 @@ def review_package(keyword="switchgear", order_by=None, budget_usd=None, today=N
     for it in items:
         if it.get("status") == "AT RISK" and need_by:
             checks.append({"check": "forecast", "result": "AT RISK", "detail": f"{it['submittal_id']}: likely delivery {it['delivery']['likely']}, float {it['float_days']['likely']} days (range {it['float_days']['worst']} to {it['float_days']['best']})", "sources": it.get("sources", [])})
+    for d in disagreements: d.update(_explain(d))
     meets = [c["bidder"] for c in checks if c["check"] == "delivery date" and c["result"] == "meets the date"]
     rec = ("Bidders that meet the date: " + (", ".join(meets) if meets else "none") + ". Do not pick on price alone: see the exclusions and disagreements. Awarding is irreversible and needs a person.")
     failed = [s["step"] for s in steps if not s["ok"]]

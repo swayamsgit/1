@@ -54,7 +54,7 @@ $('fc').innerHTML='<table><tr><th>Submittal</th><th>Activity</th><th>Float best 
 async function rp(a){$('rpo').textContent='Working...';const b=$('pbud').value;const r=await J(`/api/specialists/${a?'audit_package':'review_package'}?package=${encodeURIComponent($('pk').value)}${b?'&budget_usd='+encodeURIComponent(b):''}`);
 if(r.error&&!r.checks){$('rpo').innerHTML='<div class="card">'+esc(r.error)+'</div>';return}
 let h='<div class="card"><b>'+esc(r.recommendation)+'</b><div class="dim">confidence '+r.confidence+' · needs a person: '+r.needs_human+'</div></div>';
-if((r.disagreements||[]).length)h+='<div class="card"><b>Disagreements</b>'+r.disagreements.map(d=>'<div>'+esc(d.between.join(' vs '))+': '+esc(d.what)+'</div>').join('')+'</div>';
+if((r.disagreements||[]).length)h+='<div class="card"><b>Disagreements</b>'+r.disagreements.map(d=>'<div>'+esc(d.between.join(' vs '))+': '+esc(d.what)+(d.why_it_matters?'<div class="dim">Why it matters: '+esc(d.why_it_matters)+' Decides: '+esc(d.decide)+'</div>':'')+'</div>').join('')+'</div>';
 h+='<div class="card"><b>Checks</b>'+(r.checks||[]).map(c=>'<div>'+esc(c.check)+(c.bidder?' ('+esc(c.bidder)+')':'')+': '+esc(c.result)+' <span class="dim">'+esc(c.detail||'')+'</span></div>').join('')+'</div>';
 if(r.audit)h+='<div class="card"><b>Audit: '+esc(r.audit.verdict)+'</b><div class="dim">'+r.audit.sources_resolved+' of '+r.audit.sources_cited+' sources resolved; unsupported amounts: '+esc(JSON.stringify(r.audit.amounts_not_found_in_sources))+'</div></div>';
 $('rpo').innerHTML=h}

@@ -262,3 +262,11 @@ def test_audit_findings_catches_a_wrong_amount_and_a_missing_source():
                               {"statement": "Something", "sources": ["nope.csv#X"]}, {"statement": "No source", "sources": []}])
     assert a["checked"] == 3 and a["ok"] == 0
     assert 999999999.0 in a["items"][0]["amounts_not_found"] and a["items"][1]["unresolved_sources"] == ["nope.csv#X"]
+
+
+def test_review_disagreements_say_why_and_who_decides():
+    from one import conductor
+    d = {"between": ["bid from X", "PO PO-1"], "what": "bid USD 1 but the PO is USD 2"}
+    d.update(conductor._explain(d))
+    assert "Procurement" in d["decide"] and d["why_it_matters"]
+    assert "Project manager" in conductor._explain({"between": ["budget given in the goal"], "what": "no bid is within the budget"})["decide"]
