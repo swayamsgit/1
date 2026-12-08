@@ -162,3 +162,12 @@ def test_assistant_has_brief_and_exposure_tools():
     assert "morning_brief" in r and "po_exposure" in r and "draft_rfi" in r
     out = r["po_exposure"]["fn"]("j")
     assert "at_risk_pos" in out
+
+
+def test_assistant_flags_an_amount_its_sources_do_not_contain():
+    from one import assistant
+    out = assistant._finish({"summary": "s", "confidence": 0.9, "needs_human": False,
+        "findings": [{"claim": "The switchgear PO is $12,345,678", "sources": ["purchase_orders.csv"]}, {"claim": "A PO exists", "sources": ["purchase_orders.csv"]}]},
+        {"purchase_orders.csv"}, [], dict(assistant.llm.USAGE))
+    assert out["findings"][0]["verified"] is False and out["findings"][0]["amounts_not_in_sources"] == [12345678.0]
+    assert out["findings"][1]["verified"] is True and out["needs_human"] is True

@@ -113,7 +113,13 @@ def _finish(a, seen, trace, u0):
         srcs = [str(x) for x in (f.get("sources") or [])]
         unver = [x for x in srcs if not _ref_ok(x, seen)]
         if unver or not srcs: bad += 1
-        findings.append({"claim": f.get("claim", ""), "sources": srcs, "unverified_sources": unver, "verified": bool(srcs) and not unver})
+        from . import audit as _au
+        am = _au.audit_findings([{"statement": f.get("claim", ""), "sources": [x for x in srcs if "." in x.split("#")[0]]}])["items"][0]
+        # a dollar amount in the claim that no cited file contains is not proven by its sources (code-computed amounts must cite the specialist)
+        unsupported = am["amounts_not_found"] if not am["unresolved_sources"] and any("." in x.split("#")[0] for x in srcs) else []
+        if unsupported: bad += 1
+        findings.append({"claim": f.get("claim", ""), "sources": srcs, "unverified_sources": unver, "verified": bool(srcs) and not unver and not unsupported,
+                         **({"amounts_not_in_sources": unsupported} if unsupported else {})})
     conf = float(a.get("confidence") or 0)
     out = {"summary": a.get("summary", ""), "findings": findings, "confidence": min(conf, 0.5) if bad else conf,
            "needs_human": bool(a.get("needs_human")) or bad > 0, "proposed_job": a.get("proposed_job") or None,
