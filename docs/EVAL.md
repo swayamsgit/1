@@ -45,3 +45,7 @@ Notes: the citation check marked a claim "unverified" when the model cited a row
 ## New code-only specialists on a third project
 
 `tests/test_specialists.py` runs `morning_brief`, `po_exposure` and `audit` on the warehouse fixture: the result envelopes validate, the exposure total equals the sum of its rows, a second brief reports no change, and every cited source resolves. This is a consistency check on made-up data, not a measure of accuracy on real projects. `review_package` and `draft_rfi` need a model for the bid and compliance reading and are tested with stubbed specialists.
+
+## Re-run on 2026-12-08
+
+`scripts/eval_specialists.py` on Gemini free tier, one run: 18 of 19 compliance requirements right, 0 real problems called "complies", and 9 of 9 bid-leveling checks with 0 wrong prices. The earlier four runs after the unit fix each scored 19 of 19, so one miss in a new run is within the run-to-run variation noted above, but it is also a reminder that the compliance reading is a model and not a guarantee. A person still reviews every `needs_human` result.

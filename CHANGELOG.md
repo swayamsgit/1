@@ -3,6 +3,7 @@
 Newest first. Every entry is in the repo history.
 
 ## Overnight build (Dec 8)
+- Re-ran the specialist eval and recorded the result (18/19, 0 false 'complies', 9/9 bids) in docs/EVAL.md.
 - Assistant can call `draft_rfi` (draft only); replay cache re-recorded for both states.
 - Site: three new cards in the trust section (self-audit, cross-check, what changed).
 - `docs/JUDGES.md`: walkthrough by judging criterion.
