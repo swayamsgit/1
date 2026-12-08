@@ -38,7 +38,7 @@ def test_upload_and_reset():
 def test_schedule_and_digest():
     s = c.post("/api/schedules", json={"goal": "daily", "every_min": 60}).json()
     assert c.get("/api/schedules").json()[0]["id"] == s["id"]
-    assert "daily digest" in c.post("/api/digest").json()["text"]
+    d = c.post("/api/digest").json()["text"]; assert "daily digest" in d and "Since the last digest" in d and "AT RISK" in d.upper() or "No open item" in d
     c.delete(f"/api/schedules/{s['id']}"); assert c.get("/api/schedules").json() == []
 
 def test_assistant_is_read_only_checks_sources_and_replays_examples():

@@ -129,6 +129,10 @@ def del_schedule(sid: str): store.x("DELETE FROM world WHERE k=?", ("sched:" + s
 def digest():
     h = history()[:5]; pend = len(queue())
     lines = ["1 daily digest", f"{pend} email(s) awaiting approval"] + [f"- {j['id']} {j['status']} ({j['emails_sent']} sent): {j['goal'][:70]}" for j in h]
+    try:
+        from . import brief
+        lines += ["", "Since the last digest:"] + brief.morning_brief(store.today(), "digest")["text"].split("\n")
+    except Exception as e: lines.append(f"(brief unavailable: {type(e).__name__})")
     if telegram.enabled(): telegram.send_text("\n".join(lines))
     return "\n".join(lines)
 
