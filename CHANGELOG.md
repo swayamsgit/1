@@ -3,6 +3,7 @@
 Newest first. Every entry is in the repo history.
 
 ## Overnight build (Dec 8)
+- `docs/JUDGES.md`: walkthrough by judging criterion.
 - Test: brief, exposure and audit run on the warehouse project (not the one they were written against); schema valid, totals add up, every cited source resolves.
 - Console buttons for morning brief and PO exposure; README criteria table updated with the new checks.
 - Assistant ('Ask 1') can now call `morning_brief` and `po_exposure` (read-only); assistant replay cache re-recorded.

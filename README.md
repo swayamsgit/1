@@ -37,6 +37,8 @@ bash scripts/demo.sh        # venv, install, offline tests, the recorded job end
 ```
 No key, no account, no network needed after the install. In the console at http://localhost:8000: pick **Chase late submittals**, press **Run job**, read the drafted emails, press **Approve** (nothing is sent until you do), and watch the replies and the final report arrive. `/console` has the approval queue, job history with reports, forecast ranges, site intake and the audit log. With a free Groq or Gemini key set, the same console runs a live model on new jobs. A Dockerfile is included (`docker build -t one . && docker run -p 8000:8000 one`); it was written but **not built or run in my environment, which has no Docker**, so treat it as untested. Python 3.10 or newer.
 
+A longer walkthrough by judging criterion is in `docs/JUDGES.md`.
+
 ## Quick start
 
 ```bash
