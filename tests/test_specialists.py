@@ -270,3 +270,12 @@ def test_review_disagreements_say_why_and_who_decides():
     d.update(conductor._explain(d))
     assert "Procurement" in d["decide"] and d["why_it_matters"]
     assert "Project manager" in conductor._explain({"between": ["budget given in the goal"], "what": "no bid is within the budget"})["decide"]
+
+
+def test_explain_forecast_walks_through_the_numbers():
+    from one import explain, forecast, store
+    f = forecast.forecast_delivery(store.today())
+    r0 = f["ranked"][0]
+    e = explain.explain_forecast(r0["submittal_id"])
+    assert len(e["steps"]) == 5 and str(r0["float_days"]["likely"]) in e["steps"][3] and e["sources"] == r0["sources"]
+    assert "error" in explain.explain_forecast("S-NOPE")

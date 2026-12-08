@@ -3,6 +3,7 @@
 Newest first. Every entry is in the repo history.
 
 ## Overnight build (Dec 8)
+- `explain_forecast`: step-by-step walk through one forecast item and the latest date it can be approved to still be on time (code only).
 - Site try-me: a scripted answer about the newer tools.
 - Site: six cards for the newer tools (Ask 1, package review, what changed, morning brief, PO exposure, RFI drafter).
 - review_package: each disagreement now says why it matters and who has to decide (fixed wording, no model, no new facts).
