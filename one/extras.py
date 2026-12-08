@@ -38,6 +38,13 @@ def build_report(jid):
         L += ["## Outcome", ""]
         for k, v in res.items():
             L.append(f"**{k}:** " + (json.dumps(v, indent=1) if not isinstance(v, str) else v)); L.append("")
+    if res.get("findings"):
+        try:
+            from . import audit as _au
+            a = _au.audit_findings(res["findings"])
+            L += ["## Self-check of the findings (code, after the fact)", "", f"{a['ok']} of {a['checked']} findings check out: every cited source resolves and every dollar amount in the statement appears in a cited source."]
+            L += [f"- NOT VERIFIED: {o['statement']} (unresolved: {o['unresolved_sources']}, amounts not found: {o['amounts_not_found']})" for o in a["items"] if not o["ok"]] + [""]
+        except Exception as e: L += [f"(self-check unavailable: {type(e).__name__})", ""]
     u = store.get_usage(jid)
     L += ["## Model usage (live calls only)", "",
           (f"{u['calls']} model calls, {u['prompt_tokens']:,} prompt tokens, {u['output_tokens']:,} output tokens, {u['seconds']:.0f} s waiting on the model. Cost: $0 on free tiers." if u["calls"]

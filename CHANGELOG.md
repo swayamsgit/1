@@ -3,6 +3,7 @@
 Newest first. Every entry is in the repo history.
 
 ## Overnight build (Dec 8)
+- Job reports now end with an independent self-check of the findings: every cited source must resolve and every dollar amount in a statement must appear in a cited source. Report-only; the job and replay are unchanged.
 - The daily digest (console button, Telegram) now includes the morning brief: what changed since the last digest, items at risk, late submittals.
 - Re-ran the specialist eval and recorded the result (18/19, 0 false 'complies', 9/9 bids) in docs/EVAL.md.
 - Assistant can call `draft_rfi` (draft only); replay cache re-recorded for both states.

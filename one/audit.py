@@ -77,3 +77,24 @@ def audited(result):
     out = dict(result); out["audit"] = a
     if a["force_needs_human"]: out["needs_human"] = True
     return out
+
+def audit_findings(findings):
+    """Independent check of a finished job's findings, after the fact and without a model. For each finding: does every cited source resolve
+    (file, CSV row, line, or mail#id in the job mailbox), and is each dollar amount in the statement found in a cited source. The job's own
+    check only asks "did the job read this"; this asks "does it say what the statement says"."""
+    from . import store
+    out = []
+    for f in findings or []:
+        refs, bad, texts = list(f.get("sources", [])), [], []
+        for r in refs:
+            if str(r).startswith("mail#"):
+                m = store.q("SELECT subject, body FROM mail WHERE id=?", (str(r)[5:],))
+                if m: texts.append(" ".join(str(v) for v in m[0].values())); continue
+                bad.append(str(r)); continue
+            ok, t, why = _resolve(r)
+            if ok: texts.append(t or "")
+            else: bad.append(str(r))
+        nums = _numbers_in("\n".join(texts))
+        miss = sorted(a for a in _amounts({"s": f.get("statement", "")}) if a not in nums and not any(abs(a - n) < 0.5 for n in nums))
+        out.append({"statement": f.get("statement", "")[:140], "unresolved_sources": bad, "amounts_not_found": miss, "ok": not bad and not miss and bool(refs)})
+    return {"checked": len(out), "ok": sum(1 for o in out if o["ok"]), "items": out}

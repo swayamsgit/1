@@ -254,3 +254,11 @@ def test_new_code_specialists_on_the_warehouse_project():
     out = json.loads(subprocess.run([sys.executable, "-c", code], cwd=str(ROOT), env=env, capture_output=True, text=True, check=True).stdout)
     assert out["b"] == [] and out["e"] == [] and out["tot"] == out["sumrows"] and out["b2"].startswith("Nothing changed")
     assert out["bad"] == 0
+
+
+def test_audit_findings_catches_a_wrong_amount_and_a_missing_source():
+    from one import audit
+    a = audit.audit_findings([{"statement": "Switchgear PO is $999,999,999", "sources": ["purchase_orders.csv"]},
+                              {"statement": "Something", "sources": ["nope.csv#X"]}, {"statement": "No source", "sources": []}])
+    assert a["checked"] == 3 and a["ok"] == 0
+    assert 999999999.0 in a["items"][0]["amounts_not_found"] and a["items"][1]["unresolved_sources"] == ["nope.csv#X"]
