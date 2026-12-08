@@ -54,5 +54,5 @@ function close(){chat.classList.remove("open");fab.style.display="flex"}
 fab.addEventListener("click",open);cclose.addEventListener("click",close);
 csend.addEventListener("click",send);cin.addEventListener("keydown",e=>{if(e.key==="Enter")send()});
 if(new URLSearchParams(location.search).has("chat"))open();
-if(WORKER_URL)cfoot.textContent="live - answers from 1's model via the try-1 endpoint";
+if(WORKER_URL&&cfoot)cfoot.textContent="";
 })();
