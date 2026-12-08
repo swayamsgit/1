@@ -3,6 +3,7 @@
 Newest first. Every entry is in the repo history.
 
 ## Overnight build (Dec 8)
+- Console: Explain forecast box.
 - `explain_forecast`: step-by-step walk through one forecast item and the latest date it can be approved to still be on time (code only).
 - Site try-me: a scripted answer about the newer tools.
 - Site: six cards for the newer tools (Ask 1, package review, what changed, morning brief, PO exposure, RFI drafter).
