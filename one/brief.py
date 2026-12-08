@@ -17,7 +17,7 @@ def morning_brief(today=None, label="morning", save=True):
         if d and d > 7: late.append({"id": s["id"], "package": s["package"], "days_late": d, "source": f"submittals.csv#{s['id']}"})
     late.sort(key=lambda x: -x["days_late"])
     lines = []
-    if ch.get("baseline"): lines.append("First brief: baseline saved. Tomorrow's brief will list what changed.")
+    if ch.get("baseline"): lines.append("First brief: baseline saved. Tomorrow's brief will list what changed." if save else "No earlier brief to compare with, so changes are not listed.")
     else:
         slips = [c for c in ch["changes"] if c["severity"] in ("slip", "price change", "warn")]
         lines.append(f"{len(ch['changes'])} change(s) since {ch['since']}, {len(slips)} need a decision." if ch["changes"] else f"Nothing changed since {ch['since']}.")

@@ -154,3 +154,11 @@ def test_public_holidays_with_a_stubbed_service():
         h = holidays.public_holidays("us", 2027, start="2027-06-01")
     assert h["count"] == 1 and h["holidays"][0]["date"] == "2027-07-04" and h["sources"] and "Public holidays only" in h["note"]
     assert holidays.public_holidays("")["needs_human"] and holidays.public_holidays("USA")["needs_human"]   # no country: asks, does not assume
+
+
+def test_assistant_has_brief_and_exposure_tools():
+    from one import assistant
+    r = assistant._registry()
+    assert "morning_brief" in r and "po_exposure" in r
+    out = r["po_exposure"]["fn"]("j")
+    assert "at_risk_pos" in out

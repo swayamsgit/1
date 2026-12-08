@@ -3,6 +3,7 @@
 Newest first. Every entry is in the repo history.
 
 ## Overnight build (Dec 8)
+- Assistant ('Ask 1') can now call `morning_brief` and `po_exposure` (read-only); assistant replay cache re-recorded.
 - `draft_rfi`: draft-only clarification letter to the supplier from verified spec deviations, verbatim quotes, never sent.
 - `po_exposure`: committed PO money on at-risk packages, delay priced only if a daily rate is given.
 - `morning_brief`: code-only daily brief (what changed, items at risk with float ranges, submittals over a week late), every line sourced.
