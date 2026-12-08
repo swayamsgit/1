@@ -5,7 +5,7 @@ Run:  python -m one.mcp_server            (stdio)
 All outputs are structured JSON with sources and confidence."""
 import json, sys, time
 from mcp.server.fastmcp import FastMCP
-from . import agent, store, specialists, linking, forecast, conductor, changes, brief as _brief, exposure as _exp, rfi as _rfi, explain as _expl, audit as _audit, site_intake as _si
+from . import agent, store, specialists, linking, forecast, conductor, changes, brief as _brief, exposure as _exp, rfi as _rfi, explain as _expl, whatif as _wi, audit as _audit, site_intake as _si
 
 mcp = FastMCP("one", host="0.0.0.0", port=8765)
 
@@ -124,6 +124,11 @@ def draft_rfi(submittal_id: str, respond_by: str = "") -> dict:
 def explain_forecast(submittal_id: str) -> dict:
     """Walk through one forecast item step by step (status, review time, lead time, need-by, float) and say by when it must be approved to be on time. Code only; same assumptions as forecast_delivery."""
     return _expl.explain_forecast(submittal_id, store.today())
+
+@mcp.tool()
+def what_if_slip(submittal_id: str, days: int) -> dict:
+    """What if this vendor slips by N days? Reruns the forecast with the delay and reports float and status before and after. Code only; nothing saved or sent."""
+    return _wi.what_if_slip(submittal_id, days, store.today())
 
 @mcp.tool()
 def what_changed(label: str = "default") -> dict:

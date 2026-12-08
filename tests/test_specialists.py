@@ -279,3 +279,13 @@ def test_explain_forecast_walks_through_the_numbers():
     e = explain.explain_forecast(r0["submittal_id"])
     assert len(e["steps"]) == 5 and str(r0["float_days"]["likely"]) in e["steps"][3] and e["sources"] == r0["sources"]
     assert "error" in explain.explain_forecast("S-NOPE")
+
+
+def test_what_if_slip_moves_float_by_the_delay():
+    from one import whatif, forecast, store
+    r0 = next(r for r in forecast.forecast_delivery(store.today())["ranked"] if r["float_days"]["likely"] > -5 or True)
+    w = whatif.what_if_slip(r0["submittal_id"], 14)
+    assert w["after"]["float_days"]["likely"] == r0["float_days"]["likely"] - 14 and w["slip_days"] == 14
+    z = whatif.what_if_slip(r0["submittal_id"], 0)
+    assert z["after"]["float_days"] == z["before"]["float_days"] and z["status_changed"] is False
+    assert "error" in whatif.what_if_slip("S-NOPE", 3) and "error" in whatif.what_if_slip(r0["submittal_id"], "x")

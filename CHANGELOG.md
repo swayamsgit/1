@@ -3,6 +3,8 @@
 Newest first. Every entry is in the repo history.
 
 ## Overnight build (Dec 8)
+- `what_if_slip`: what if a vendor slips N days; float and status before and after.
+- README: "What's new since the first submission" section.
 - JUDGES.md mentions Explain forecast.
 - Console: Explain forecast box.
 - `explain_forecast`: step-by-step walk through one forecast item and the latest date it can be approved to still be on time (code only).

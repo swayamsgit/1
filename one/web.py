@@ -88,6 +88,10 @@ def sp_rfi(submittal_id: str, respond_by: str = ""):
 def sp_explain(submittal_id: str):
     from . import explain as _x
     return _x.explain_forecast(submittal_id, store.today())
+@app.get("/api/specialists/what_if_slip")
+def sp_whatif(submittal_id: str, days: int = 7):
+    from . import whatif as _w
+    return _w.what_if_slip(submittal_id, days, store.today())
 @app.get("/api/specialists/audit_package")
 def sp_audit(package: str = "switchgear", order_by: str = "", budget_usd: float | None = None):
     from . import audit as _a
