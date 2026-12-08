@@ -159,6 +159,6 @@ def test_public_holidays_with_a_stubbed_service():
 def test_assistant_has_brief_and_exposure_tools():
     from one import assistant
     r = assistant._registry()
-    assert "morning_brief" in r and "po_exposure" in r
+    assert "morning_brief" in r and "po_exposure" in r and "draft_rfi" in r
     out = r["po_exposure"]["fn"]("j")
     assert "at_risk_pos" in out

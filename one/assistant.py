@@ -7,7 +7,7 @@ Trust checks done in CODE, not by the model: every cited source must be one a to
 conversation, otherwise the claim is marked unverified and the answer is flagged needs_human."""
 import json, os
 from pathlib import Path
-from . import store, llm, tools, config, linking, forecast, exports, weather, holidays, brief, exposure
+from . import store, llm, tools, config, linking, forecast, exports, weather, holidays, brief, exposure, rfi
 from .tools import REGISTRY, ToolError
 
 READ_TOOLS = ["list_submittals", "get_submittal", "get_vendor", "list_purchase_orders", "get_schedule", "schedule_risk", "rank_delivery_risk",
@@ -46,6 +46,8 @@ def _registry():
         {}, lambda job: brief.morning_brief(store.today(), "assistant", save=False))
     reg["po_exposure"] = _spec("po_exposure", "Committed PO money on packages the forecast says miss their need-by date, with days late. Prices a delay only if delay_cost_per_day is given; never assume one.",
         {"delay_cost_per_day": {"type": "number"}}, lambda job, delay_cost_per_day=None: exposure.po_exposure(store.today(), delay_cost_per_day))
+    reg["draft_rfi"] = _spec("draft_rfi", "Draft (never send) a clarification letter to the supplier for one submittal, from its verified spec deviations, quoting spec and supplier text verbatim. Only for a submittal that has a supplier document on file.",
+        {"submittal_id": {"type": "string"}}, lambda job, submittal_id: rfi.draft_rfi(submittal_id), ["submittal_id"])
     S = {"type": "string"}
     reg["answer"] = _spec("answer", "Give the final answer. Call this once, last.", {
         "summary": {"type": "string", "description": "2-4 sentence answer"},

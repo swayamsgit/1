@@ -3,6 +3,7 @@
 Newest first. Every entry is in the repo history.
 
 ## Overnight build (Dec 8)
+- Assistant can call `draft_rfi` (draft only); replay cache re-recorded for both states.
 - Site: three new cards in the trust section (self-audit, cross-check, what changed).
 - `docs/JUDGES.md`: walkthrough by judging criterion.
 - Test: brief, exposure and audit run on the warehouse project (not the one they were written against); schema valid, totals add up, every cited source resolves.
