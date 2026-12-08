@@ -21,6 +21,7 @@ const KB=[
  [/(audit|log)/i,"The audit log is append-only: every plan note, every tool call with its arguments and outcome, every approval and execution. Nothing is edited or deleted, which is what makes the run checkable."],
  [/(approv|gate|email|send)/i,"send_email never runs directly. It is queued as an approval request, a human approves or rejects, and an idempotency key means a retry after a crash never sends twice."],
  [/(reject)/i,"Reject discards the draft and logs the decision. The agent adjusts instead of sending. Try it in the recorded run above, the Reject button works."],
+ [/(new tool|newer|more tools|package review|what changed|brief|exposure|rfi|ask 1|assistant)/i,"Added since the first submission: a read-only assistant (Ask 1), package review that cross-checks specialists, what changed, a morning brief, PO exposure, and an RFI drafter that never sends. All cite sources and leave the decision to a person."],
  [/(specialist|four)/i,"Submittal chasing, spec compliance, bid leveling and delivery risk. Each also runs standalone over MCP, so another agent can call it directly."],
  [/(standalone|mcp)/i,"Every specialist is also an MCP server. Run python -m one.mcp_server and any MCP-capable agent can call them one by one."],
  [/(offline|replay|no key)/i,"The offline replay needs no key at all: one command runs both recorded jobs end to end, console, approvals, mailbox. pip install -r requirements.txt, then the replay command from the README."],

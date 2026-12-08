@@ -3,6 +3,7 @@
 Newest first. Every entry is in the repo history.
 
 ## Overnight build (Dec 8)
+- Site try-me: a scripted answer about the newer tools.
 - Site: six cards for the newer tools (Ask 1, package review, what changed, morning brief, PO exposure, RFI drafter).
 - review_package: each disagreement now says why it matters and who has to decide (fixed wording, no model, no new facts).
 - README: the job report ends with an independent self-check.
