@@ -5,7 +5,7 @@ Run:  python -m one.mcp_server            (stdio)
 All outputs are structured JSON with sources and confidence."""
 import json, sys, time
 from mcp.server.fastmcp import FastMCP
-from . import agent, store, specialists, linking, forecast, conductor, changes, brief as _brief, exposure as _exp, rfi as _rfi, explain as _expl, whatif as _wi, audit as _audit, site_intake as _si
+from . import agent, store, specialists, linking, forecast, conductor, changes, brief as _brief, exposure as _exp, rfi as _rfi, explain as _expl, whatif as _wi, actions as _act, audit as _audit, site_intake as _si
 
 mcp = FastMCP("one", host="0.0.0.0", port=8765)
 
@@ -129,6 +129,16 @@ def explain_forecast(submittal_id: str) -> dict:
 def what_if_slip(submittal_id: str, days: int) -> dict:
     """What if this vendor slips by N days? Reruns the forecast with the delay and reports float and status before and after. Code only; nothing saved or sent."""
     return _wi.what_if_slip(submittal_id, days, store.today())
+
+@mcp.tool()
+def next_actions(limit: int = 10) -> dict:
+    """Ranked list of what a person should do next (chase, ask for a decision, get a date), worst likely float first, each with who, why and sources. Suggests only; sends nothing."""
+    return _act.next_actions(store.today(), limit)
+
+@mcp.tool()
+def vendor_scorecard() -> dict:
+    """Per vendor: open submittals, days late, at-risk items and committed PO value, from the records. A summary, not a judgment."""
+    return _act.vendor_scorecard(store.today())
 
 @mcp.tool()
 def what_changed(label: str = "default") -> dict:

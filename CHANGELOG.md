@@ -3,6 +3,7 @@
 Newest first. Every entry is in the repo history.
 
 ## Overnight build (Dec 8)
+- `next_actions` (ranked to-do list) and `vendor_scorecard`, with console buttons, MCP and API.
 - `what_if_slip`: what if a vendor slips N days; float and status before and after.
 - README: "What's new since the first submission" section.
 - JUDGES.md mentions Explain forecast.

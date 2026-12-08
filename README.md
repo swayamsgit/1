@@ -11,7 +11,7 @@ Kaya AI Grand Challenge, Track 01 (Amber General Intelligence), challenge 1.1 "A
 Everything below is code you can run offline, cites its sources, and leaves the decision to a person. Full list with commits: `CHANGELOG.md`. Walkthrough by judging criterion: `docs/JUDGES.md`.
 - **Checks its own work:** `audit_package` re-opens every cited file and checks each reference and dollar amount; job reports end with the same check; the assistant marks a finding unverified when its amount is in no cited file.
 - **Package review:** bid levelling, spec compliance and the forecast are cross-checked (a live run caught a $1.42M bid against a $2.344M PO) and each disagreement says why it matters and who decides. It never awards.
-- **Work that takes days:** `what_changed`, `morning_brief`, `po_exposure`, `explain_forecast`, `what_if_slip`, and a draft-only `draft_rfi` supplier letter.
+- **Work that takes days:** `what_changed`, `morning_brief`, `po_exposure`, `explain_forecast`, `what_if_slip`, `next_actions` (a ranked to-do list with who, why and sources), `vendor_scorecard` (open items, days late, at-risk items and PO value per vendor, from the records), and a draft-only `draft_rfi` supplier letter.
 - **Console panel** for all of these at `/console`, and the read-only assistant can call them.
 
 ## What it does
@@ -166,6 +166,7 @@ These are standalone specialists. They are exposed over MCP (`link_records`, `fo
 - **Self-check in the job report.** Every job report ends with a code check of the findings: each cited source must resolve and each dollar amount in a finding must appear in a cited source. The assistant applies the same amount check to its own answers. Report-only: it does not change what the job did.
 - **Explain a forecast** (`explain_forecast`, `one/explain.py`; MCP tool and `GET /api/specialists/explain_forecast?submittal_id=`). Shows how one forecast item was reached (status, review time, PO lead time, need-by, float) and the latest approval and submit dates that would still land on time in the likely case. Code only, same assumed spread as the forecast.
 - **What if a vendor slips** (`what_if_slip`, `one/whatif.py`; MCP tool and `GET /api/specialists/what_if_slip?submittal_id=&days=`). Adds N days to the review time, reruns the forecast, and shows float and status before and after. Code only, same assumed spread as the forecast; nothing is saved or sent.
+- **Next actions and vendor scorecard** (`next_actions`, `vendor_scorecard`, `one/actions.py`; MCP tools and `GET /api/specialists/next_actions`, `GET /api/specialists/vendor_scorecard`). The first ranks what a person should do next by likely float (chase, ask for a decision, get a date), each with who, why and its sources. The second summarises each vendor from the submittal log and PO register. Code only; both suggest or summarise, and neither sends or judges.
 - **Tests.** `tests/test_specialists.py` (offline) covers the above plus the specialists called over the real MCP protocol.
 
 ## Limits (honest)

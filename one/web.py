@@ -92,6 +92,14 @@ def sp_explain(submittal_id: str):
 def sp_whatif(submittal_id: str, days: int = 7):
     from . import whatif as _w
     return _w.what_if_slip(submittal_id, days, store.today())
+@app.get("/api/specialists/next_actions")
+def sp_next(limit: int = 10):
+    from . import actions as _a
+    return _a.next_actions(store.today(), limit)
+@app.get("/api/specialists/vendor_scorecard")
+def sp_vs():
+    from . import actions as _a
+    return _a.vendor_scorecard(store.today())
 @app.get("/api/specialists/audit_package")
 def sp_audit(package: str = "switchgear", order_by: str = "", budget_usd: float | None = None):
     from . import audit as _a

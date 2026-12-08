@@ -289,3 +289,14 @@ def test_what_if_slip_moves_float_by_the_delay():
     z = whatif.what_if_slip(r0["submittal_id"], 0)
     assert z["after"]["float_days"] == z["before"]["float_days"] and z["status_changed"] is False
     assert "error" in whatif.what_if_slip("S-NOPE", 3) and "error" in whatif.what_if_slip(r0["submittal_id"], "x")
+
+
+def test_next_actions_and_vendor_scorecard():
+    from one import actions, schema, store
+    a = actions.next_actions(limit=50); v = actions.vendor_scorecard()
+    assert schema.validate(a) == [] and schema.validate(v) == [] and a["count"] >= 1
+    assert [x["rank"] for x in a["actions"]] == list(range(1, len(a["actions"]) + 1)) and all(x["sources"] for x in a["actions"])
+    import re
+    floats = [int(re.search(r"likely float (-?\d+)", x["why"]).group(1)) for x in a["actions"]]
+    assert floats == sorted(floats)
+    assert sum(x["open_submittals"] for x in v["vendors"]) >= 1 and all(x["sources"] for x in v["vendors"])
