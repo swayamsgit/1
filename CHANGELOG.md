@@ -3,6 +3,7 @@
 Newest first. Every entry is in the repo history.
 
 ## Overnight build (Dec 8)
+- Console buttons for morning brief and PO exposure; README criteria table updated with the new checks.
 - Assistant ('Ask 1') can now call `morning_brief` and `po_exposure` (read-only); assistant replay cache re-recorded.
 - `draft_rfi`: draft-only clarification letter to the supplier from verified spec deviations, verbatim quotes, never sent.
 - `po_exposure`: committed PO money on at-risk packages, delay priced only if a daily rate is given.
