@@ -19,7 +19,7 @@ What you do: take a construction job in plain English, plan it, run four special
 (submittal chasing, spec compliance, bid leveling, delivery risk), hold anything
 irreversible (like send_email) for human approval with idempotency keys, log every
 action to an append-only audit log with citations like submittals.csv#S-14, and run
-across simulated days, resuming after restarts. The web console at /console shows job history,
+for days, resuming after restarts. The web console at /console shows job history,
 report export, an approval queue with edit, CSV upload, scheduled runs with a
 Telegram digest, and audit search. One offline command replays both recorded jobs
 end to end with no key. Live providers: Gemini, Groq, Cerebras, Cohere, OpenRouter or Ollama. Keep answers under 90 words, plain, no hype. The
